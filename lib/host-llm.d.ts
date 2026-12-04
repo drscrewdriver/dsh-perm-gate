@@ -24,6 +24,8 @@ export interface HostLlmRequest {
     readonly reasoningEffort?: string;
     readonly maxTokens?: number;
     readonly signal?: AbortSignal;
+    /** Harness session id, forwarded so header-injection seams can attach it. */
+    readonly sessionId?: string;
 }
 /** One stream chunk: text/reasoning deltas, or a terminal finish event. */
 export interface HostLlmChunk {
@@ -56,6 +58,8 @@ export interface HostCallOptions {
      */
     readonly effort?: string;
     readonly maxTokens?: number;
+    /** Harness session id, passed through to the host llm call when known. */
+    readonly sessionId?: string;
 }
 /**
  * One completion through the host `llm` service with an abort timeout.

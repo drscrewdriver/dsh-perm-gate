@@ -19,6 +19,8 @@ export interface HostLlmRequest {
   readonly reasoningEffort?: string
   readonly maxTokens?: number
   readonly signal?: AbortSignal
+  /** Harness session id, forwarded so header-injection seams can attach it. */
+  readonly sessionId?: string
 }
 
 /** One stream chunk: text/reasoning deltas, or a terminal finish event. */
@@ -59,6 +61,8 @@ export interface HostCallOptions {
    */
   readonly effort?: string
   readonly maxTokens?: number
+  /** Harness session id, passed through to the host llm call when known. */
+  readonly sessionId?: string
 }
 
 /**
@@ -96,6 +100,7 @@ export async function completeViaHost(
       ...(effort !== undefined ? { reasoningEffort: effort } : {}),
       maxTokens: opts.maxTokens ?? 256,
       signal: controller.signal,
+      ...(opts.sessionId !== undefined && opts.sessionId !== '' ? { sessionId: opts.sessionId } : {}),
     })
     for await (const chunk of stream) {
       if (chunk.type === 'text-delta' && typeof chunk.text === 'string') {

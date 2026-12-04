@@ -2024,7 +2024,7 @@ export class PermGateRuntime {
     } else if (useHost) {
       const selection = this.hostModel() ?? DEFAULT_HOST_MODEL
       risk = await classifyRiskWith(
-        (system, user) => completeViaHost(this.options.hostLlm as HostLlmLike, selection, system, user, cfg?.timeoutMs ?? 20_000, { effort: this.hostEffort() }),
+        (system, user) => completeViaHost(this.options.hostLlm as HostLlmLike, selection, system, user, cfg?.timeoutMs ?? 20_000, { effort: this.hostEffort(), sessionId: sessionIdOf(exec) || undefined }),
         req,
       )
     } else {
@@ -2247,7 +2247,7 @@ export class PermGateRuntime {
     } else if (useHost) {
       const selection = this.hostModel() ?? DEFAULT_HOST_MODEL
       risk = await classifyRiskWith(
-        (system, user) => completeViaHost(this.options.hostLlm as HostLlmLike, selection, system, user, cfg?.timeoutMs ?? 20_000, { effort: this.hostEffort() }),
+        (system, user) => completeViaHost(this.options.hostLlm as HostLlmLike, selection, system, user, cfg?.timeoutMs ?? 20_000, { effort: this.hostEffort(), sessionId: askCtx.salt || undefined }),
         req,
       )
     } else {
