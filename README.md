@@ -1,5 +1,9 @@
 # dsh-perm-gate
 
+<p align="center" dir="auto">
+  <a href="https://dshfind.com/zh/plugins/drscrewdriver/dsh-perm-gate?ref=badge" rel="nofollow"><img src="https://raw.githubusercontent.com/drscrewdriver/dsh-perm-gate/HEAD/assets/dshfind-card.svg" alt="dshfind - dsh-perm-gate" data-canonical-src="https://dshfind.com/api/badge/drscrewdriver/dsh-perm-gate" style="max-width: 100%;"></a>
+</p>
+
 - [English README](./README.md)
 - [中文 README](./README.zh.md)
 - [日本語 README](./README.ja.md)
