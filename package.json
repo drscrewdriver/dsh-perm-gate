@@ -119,7 +119,9 @@
     "release:latest": "npm publish --tag latest",
     "release:2x": "npm publish --tag 2.x",
     "release:legacy": "npm publish --tag legacy",
-    "release:3x": "npm publish --tag dsh-0.1.5"
+    "release:3x": "npm publish --tag dsh-0.1.5",
+    "check:version": "node scripts/star-version.mjs --check",
+    "prebuild": "node scripts/star-version.mjs"
   },
   "license": "MIT",
   "repository": {
