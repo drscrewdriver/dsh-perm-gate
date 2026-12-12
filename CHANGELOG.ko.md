@@ -7,6 +7,14 @@
 
 > 참고: 2.4.1부터 5.1.2까지는 영문 `CHANGELOG.md`에만 기록되어 있습니다 (ko판은 아직 미추적).
 
+## 5.10.5 (2026-12-12)
+
+**설정 카드가 다크 테마에서도 밝은 배경 그대로: 컨트롤과 목록 항목이 `--dsw-alias-bg-surface` 를 직접 적어 두었고, 이 token 은 호스트의 다크 쪽에 존재하지 않으므로 폴백 값 `#fff` / `transparent` 가 실제 색으로 쓰이고 있었다.**
+
+- **컨트롤 바탕**（`src/client/card.tsx`）: `controlStyle` 의 `--dsw-alias-bg-surface, #fff` 를 `--dsw-alias-bg-layer-3, rgba(127,127,127,0.12)` 로 교체. 후자는 호스트의 라이트/다크 양쪽에 정의된 계층 바탕이며, token 누락 시 폴백도 순백이 아닌 중립 반투명이다.
+- **목록 항목·드로어 바탕**: 6 곳의 `var(--dsw-alias-bg-surface, transparent)` 를 `transparent` 로 변경. 이 요소들은 원래 카드 바탕 위에 겹치므로 두 번째 바탕이 필요 없고, 없는 token 을 적으면 다크에서 밝은 덩어리가 남는다（`src/client/sediment.tsx` 1 곳, `card.tsx` 6 곳）.
+- **회귀 테스트**: `test/no-frozen-color-scheme.spec.ts` 추가, `src/` 에 `--dsw-alias-bg-surface` 와 `colorScheme` 인라인 스타일이 다시 나타나지 않음을 단언. 어느 한쪽을 되돌리면 빨간색이 된다. 전체 `npm test`: **91 files / 전부 통과**.
+
 ## 5.10.1 (2026-11-29)
 
 **code-mode wrapper(`run_code` 등)의 `code` 인수는 다른 도구의 문서 본문을 담기 때문에, 거기서 블랙리스트 단어가 나타나면 호출 전체가 오탐으로 거부되어 있었다 (issue #11).** 이번 버전은 `denyKeywordExemptTools`를 추가해 지정 도구를 **deny-keyword 블랙리스트 층**에서 면제한다.

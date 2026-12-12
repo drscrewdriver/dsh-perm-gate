@@ -187,7 +187,7 @@ const sectionStyle: CSSProperties = {
 }
 
 const controlStyle: CSSProperties = {
-  background: 'var(--dsw-alias-bg-surface, #fff)',
+  background: 'var(--dsw-alias-bg-layer-3, rgba(127,127,127,0.12))',
   color: 'var(--dsw-alias-label-primary)',
   border: '1px solid var(--dsw-alias-border-l2)',
   borderRadius: '4px',
@@ -505,7 +505,7 @@ function StringListField(props: {
               padding: '4px 8px',
               borderRadius: '6px',
               border: '1px solid var(--dsw-alias-border-l2)',
-              background: 'var(--dsw-alias-bg-surface, transparent)',
+              background: 'transparent',
             }}
           >
             <code style={{ flex: '1 1 auto', minWidth: 0, overflowWrap: 'anywhere', font: '500 12px/18px var(--ds-font-family-code, monospace)', color: 'var(--dsw-alias-label-primary)' }}>
@@ -569,7 +569,7 @@ const EMPTY_SNAPSHOT: { status: string; value: unknown; writable: boolean } = {
 const drawerGroupStyle: CSSProperties = {
   border: '1px solid var(--dsw-alias-border-l2, rgba(127,127,127,0.35))',
   borderRadius: '10px',
-  background: 'var(--dsw-alias-bg-surface, transparent)',
+  background: 'transparent',
   overflow: 'hidden',
 }
 
@@ -630,7 +630,7 @@ function DenyRow(props: {
       padding: '4px 8px',
       borderRadius: '6px',
       border: '1px solid var(--dsw-alias-border-l2)',
-      background: 'var(--dsw-alias-bg-surface, transparent)',
+      background: 'transparent',
     }}>
       <code style={{ flex: '1 1 auto', minWidth: 0, overflowWrap: 'anywhere', font: '500 12px/18px var(--ds-font-family-code, monospace)', color: muted ? 'var(--dsw-alias-label-tertiary)' : 'var(--dsw-alias-label-primary)' }}>
         {keyword}
@@ -1556,7 +1556,7 @@ export function PermissiveCard({ t, scope }: PermissiveCardProps): JSX.Element {
                               padding: '8px 10px',
                               borderRadius: '6px',
                               border: '1px solid var(--dsw-alias-border-l2)',
-                              background: 'var(--dsw-alias-bg-surface, transparent)',
+                              background: 'transparent',
                               fontSize: '12px',
                               lineHeight: '18px',
                             }}
@@ -1670,7 +1670,7 @@ export function PermissiveCard({ t, scope }: PermissiveCardProps): JSX.Element {
                               overflow: 'auto',
                               borderRadius: '6px',
                               border: '1px solid var(--dsw-alias-border-l2)',
-                              background: 'var(--dsw-alias-bg-surface, transparent)',
+                              background: 'transparent',
                               font: '500 12px/18px var(--ds-font-family-code, monospace)',
                               color: 'var(--dsw-alias-label-primary)',
                               whiteSpace: 'pre',
@@ -1708,7 +1708,7 @@ export function PermissiveCard({ t, scope }: PermissiveCardProps): JSX.Element {
                                   padding: '4px 8px',
                                   borderRadius: '6px',
                                   border: '1px solid var(--dsw-alias-border-l2)',
-                                  background: 'var(--dsw-alias-bg-surface, transparent)',
+                                  background: 'transparent',
                                 }}
                               >
                                 <code style={{ flex: '1 1 auto', minWidth: 0, overflowWrap: 'anywhere', font: '500 12px/18px var(--ds-font-family-code, monospace)', color: 'var(--dsw-alias-label-primary)' }}>

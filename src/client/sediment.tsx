@@ -32,7 +32,7 @@ const itemStyle: CSSProperties = {
   padding: '4px 8px',
   borderRadius: '6px',
   border: '1px solid var(--dsw-alias-border-l2)',
-  background: 'var(--dsw-alias-bg-surface, transparent)',
+  background: 'transparent',
 }
 
 const chipStyle: CSSProperties = {

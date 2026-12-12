@@ -1,5 +1,20 @@
 # Changelog
 
+## 5.10.5 (2026-12-12)
+
+**设置卡在深色主题下仍是浅色底：控件与列表项写死了 `--dsw-alias-bg-surface`，该 token 在宿主
+深色下不存在，回退值 `#fff` / `transparent` 于是被当成实际颜色。**
+
+- **控件底色**（`src/client/card.tsx`）：`controlStyle` 的 `--dsw-alias-bg-surface, #fff`
+  换成 `--dsw-alias-bg-layer-3, rgba(127,127,127,0.12)` —— 后者是宿主深浅两套主题都定义的
+  层级底色，缺 token 时的回退值也是中性半透明而不是纯白。
+- **列表项/抽屉底色**：6 处 `var(--dsw-alias-bg-surface, transparent)` 直接改为 `transparent`
+  —— 这些元素本就叠在卡片底上，不需要第二层底色；写一个不存在的 token 只会在深色下留下
+  浅色块（`src/client/sediment.tsx` 1 处、`card.tsx` 6 处）。
+- **回归**：新增 `test/no-frozen-color-scheme.spec.ts`，断言 `src/` 中不再出现
+  `--dsw-alias-bg-surface`、也不再出现 `colorScheme` 内联样式；回退任一改动即变红。
+  全量 `npm test`：**91 files / 全绿**。
+
 ## 5.10.1 (2026-11-29)
 
 **code-mode wrapper（如 `run_code`）的 `code` 参数携带其它工具的文档正文，正文里出现黑名单关键词就整包被误拒（issue #11）。**

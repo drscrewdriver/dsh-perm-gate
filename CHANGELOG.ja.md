@@ -7,6 +7,14 @@
 
 > 注: 2.4.1 から 5.1.2 までは英語版 `CHANGELOG.md` のみに記録されています（ja 版は追随済みではない）。
 
+## 5.10.5 (2026-12-12)
+
+**設定カードがダークテーマでも明るい背景のまま：コントロールとリスト項目が `--dsw-alias-bg-surface` を直書きしており、この token はホストのダーク側に存在しないため、フォールバック値の `#fff` / `transparent` が実際の色として使われていた。**
+
+- **コントロールの下地**（`src/client/card.tsx`）：`controlStyle` の `--dsw-alias-bg-surface, #fff` を `--dsw-alias-bg-layer-3, rgba(127,127,127,0.12)` に変更。後者はホストのライト／ダーク両方で定義される階層下地で、token 欠落時のフォールバックも純白ではなく中立の半透明になる。
+- **リスト項目・ドロワーの下地**：6 箇所の `var(--dsw-alias-bg-surface, transparent)` を `transparent` へ。これらの要素はもともとカード下地の上に重なるため二層目の下地は不要で、存在しない token を書くとダーク時に明るい塊が残る（`src/client/sediment.tsx` 1 箇所、`card.tsx` 6 箇所）。
+- **回帰テスト**：`test/no-frozen-color-scheme.spec.ts` を追加し、`src/` に `--dsw-alias-bg-surface` と `colorScheme` インラインスタイルが再出現しないことを断言。どちらかを戻すと赤くなる。全量 `npm test`：**91 files / すべて成功**。
+
 ## 5.10.1 (2026-11-29)
 
 **code-mode wrapper（`run_code` など）の `code` 引数は他ツールのドキュメント本文を運ぶため、その中にブラックリスト語が現れると呼び出し全体が誤拒されていた（issue #11）。** 本版は `denyKeywordExemptTools` を追加し、指定ツールを **deny-keyword ブラックリスト層**から免除する。
