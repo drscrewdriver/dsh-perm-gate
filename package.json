@@ -72,15 +72,15 @@
   },
   "engines": {
     "node": ">=24",
-    "dsh": ">=0.1.0-rc.2 <0.3.0-0"
+    "dsh": ">=0.1.0-rc.2 <0.4.0-0"
   },
   "peerDependencies": {
     "@deepseek-ai/cordis": "^4.0.1",
-    "@deepseek-ai/dsh-client-locale": ">=0.1.0-rc.2 <0.3.0-0",
-    "@deepseek-ai/dsh-client-ui-renderer": ">=0.1.0-rc.2 <0.3.0-0",
-    "@deepseek-ai/dsh-client-ui-settings": ">=0.1.0-rc.2 <0.3.0-0",
-    "@deepseek-ai/dsh-settings": ">=0.1.0-rc.2 <0.3.0-0",
-    "@deepseek-ai/dsh-client-ui-conversation": ">=0.1.0-rc.2 <0.3.0-0"
+    "@deepseek-ai/dsh-client-locale": ">=0.1.0-rc.2 <0.4.0-0",
+    "@deepseek-ai/dsh-client-ui-renderer": ">=0.1.0-rc.2 <0.4.0-0",
+    "@deepseek-ai/dsh-client-ui-settings": ">=0.1.0-rc.2 <0.4.0-0",
+    "@deepseek-ai/dsh-settings": ">=0.1.0-rc.2 <0.4.0-0",
+    "@deepseek-ai/dsh-client-ui-conversation": ">=0.1.0-rc.2 <0.4.0-0"
   },
   "dependencies": {
     "@deepseek-ai/schemastery": "^3.18.4",
