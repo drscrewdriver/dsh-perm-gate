@@ -1,5 +1,9 @@
 # Changelog
 
+## 5.10.7-rc.1 (2026-12-14)
+
+- 预发布：BDD 镜像 `bdd/agent-identity.feature` 与本切片同 commit；正式版为同构建双发。
+
 ## 5.10.6 — 2026-12-13
 
 - 依赖上界放开：engines.dsh 抬到 <0.4.0-0（宿主 0.3.0-rc.1 可直接装载）。
