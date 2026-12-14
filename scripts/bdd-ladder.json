@@ -32,7 +32,9 @@
       "published": {
         "rc": true,
         "release": true
-      }
+      },
+      "staged": false,
+      "note": "Both hands live on 2026-12-14: 5.10.7-rc.1 (dist-tag rc) and 5.10.7 (dist-tag latest). A publish under the legacy 2FA-bypass token is staged first and promoted a few minutes later, so an immediate 404 right after the publish command is expected, not a failure."
     },
     {
       "index": 2,
