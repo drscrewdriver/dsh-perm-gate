@@ -30,8 +30,8 @@
       "rcVersion": "5.10.7-rc.1",
       "type": "A",
       "published": {
-        "rc": false,
-        "release": false
+        "rc": true,
+        "release": true
       }
     },
     {
