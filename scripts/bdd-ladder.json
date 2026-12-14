@@ -692,7 +692,7 @@
       "rcVersion": "5.10.62-rc.1",
       "type": "A",
       "published": {
-        "rc": false,
+        "rc": true,
         "release": false
       }
     },
