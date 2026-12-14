@@ -28,7 +28,7 @@
       "mirror": "bdd/agent-identity.feature",
       "version": "5.10.7",
       "rcVersion": "5.10.7-rc.1",
-      "type": "B",
+      "type": "A",
       "published": {
         "rc": false,
         "release": false

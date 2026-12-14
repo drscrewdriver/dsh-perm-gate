@@ -71,7 +71,7 @@ export interface FeedSlotsProps {
 }
 
 /** The DSH session-list selector hook delivered in slot props. */
-export type SessionSelectorHook = (selector: (state: { current?: unknown }) => unknown) => unknown
+export type SessionSelectorHook = (selector: (state: unknown) => unknown) => unknown
 
 /** Fetch decision events for one session; `since > 0` returns only newer ones. */
 export async function fetchEvents(sessionId: string, since: number): Promise<GateEvent[]> {

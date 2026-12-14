@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { resolveSessionId } from '../src/client/feed.js'
+import { resolveSessionId, type FeedSlotsProps } from '../src/client/feed.js'
 
 describe('resolveSessionId', () => {
   it('reads the top-level standard props a conversation view receives', () => {
@@ -26,5 +26,15 @@ describe('resolveSessionId', () => {
   it('survives a throwing hook', () => {
     const hook = (): unknown => { throw new Error('no store') }
     expect(resolveSessionId({ useSessions: hook })).toBeNull()
+  })
+
+  it('accepts the host\'s own selector hook shape (state typed as unknown)', () => {
+    // The host hands the occupant a hook whose selector takes `unknown`; the
+    // declared prop must accept that exact signature, not a narrowed one.
+    // Reverting SessionSelectorHook to `{ current?: unknown }` makes this line
+    // a type error and fails `npm run typecheck` in the release gate.
+    const hostHook = (selector: (state: unknown) => unknown): unknown => selector({ current: 's4' })
+    const props: FeedSlotsProps = { useSessions: hostHook }
+    expect(resolveSessionId(props)).toBe('s4')
   })
 })
