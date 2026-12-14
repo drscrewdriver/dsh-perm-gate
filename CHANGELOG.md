@@ -1,5 +1,9 @@
 # Changelog
 
+## 5.10.43 (2026-12-14)
+
+- B 切片：BDD 镜像 `bdd/engine.feature` 对应 `src/engine.ts`；本版无额外内容提交。
+
 ## 5.10.43-rc.1 (2026-12-14)
 
 - 预发布：BDD 镜像 `bdd/engine.feature` 与本切片同 commit；正式版为同构建双发。
