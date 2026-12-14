@@ -31,10 +31,8 @@
       "type": "A",
       "published": {
         "rc": true,
-        "release": false
-      },
-      "staged": true,
-      "note": "5.10.7 published as a staged release on 2026-12-14; registry answers E409 Cannot publish over previously staged version. Needs an owner approval/2FA publish before latest moves. 5.10.7-rc.1 is live (dist-tag rc)."
+        "release": true
+      }
     },
     {
       "index": 2,
