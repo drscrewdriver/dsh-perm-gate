@@ -1,5 +1,9 @@
 # Changelog
 
+## 5.10.74-rc.1 (2026-12-14)
+
+- 预发布：BDD 镜像 `bdd/scan-text.feature` 与本切片同 commit；正式版为同构建双发。
+
 ## 5.10.73 (2026-12-14)
 
 - B 切片：BDD 镜像 `bdd/runtime.feature` 对应 `src/runtime.ts`；本版无额外内容提交。
