@@ -188,7 +188,7 @@
       "rcVersion": "5.10.20-rc.1",
       "type": "C",
       "published": {
-        "rc": false,
+        "rc": true,
         "release": false
       }
     },
