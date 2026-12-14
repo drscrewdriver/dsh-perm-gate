@@ -1,5 +1,9 @@
 # Changelog
 
+## 5.10.18 (2026-12-14)
+
+- A 切片：BDD 镜像 `bdd/classifier.feature` 对应 `src/classifier.ts`；本版无额外内容提交。
+
 ## 5.10.18-rc.1 (2026-12-14)
 
 - 预发布：BDD 镜像 `bdd/classifier.feature` 与本切片同 commit；正式版为同构建双发。
