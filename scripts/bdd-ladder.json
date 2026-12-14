@@ -752,7 +752,7 @@
       "rcVersion": "5.10.67-rc.1",
       "type": "B",
       "published": {
-        "rc": false,
+        "rc": true,
         "release": false
       }
     },
