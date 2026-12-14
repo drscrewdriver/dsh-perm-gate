@@ -1,6 +1,6 @@
 {
   "name": "dsh-perm-gate",
-  "version": "5.10.12",
+  "version": "5.10.13-rc.1",
   "publishConfig": {
     "registry": "https://registry.npmjs.org",
     "tag": "latest"
