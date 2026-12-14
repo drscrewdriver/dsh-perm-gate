@@ -1,5 +1,9 @@
 # Changelog
 
+## 5.10.35-rc.1 (2026-12-14)
+
+- 预发布：BDD 镜像 `bdd/command-normalize.feature` 与本切片同 commit；正式版为同构建双发。
+
 ## 5.10.34 (2026-12-14)
 
 - A 切片：BDD 镜像 `bdd/command-dispatcher.feature` 对应 `src/command-dispatcher.ts`；本版无额外内容提交。
