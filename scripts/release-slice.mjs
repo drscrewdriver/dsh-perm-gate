@@ -17,6 +17,9 @@
  *   node scripts/release-slice.mjs --next --dry-run  本地全跑，但绝不 publish 真 registry
  *   node scripts/release-slice.mjs --next --skip-gate  跳门禁（只在 dry-run 演练里用）
  *
+ * 发布目标固定为公共 registry：运行前须 `export npm_config_registry=https://registry.npmjs.org`
+ * （镜像站是只读代理，preflight 会先拦下）。
+ *
  * 任意一步失败立即中止且不做「半个版本」：rc 手失败则不进入正式手；正式手失败则
  * 保留 rc 已发布事实并在末尾打印人工处置指引（rc 号不复用，修正进下一切片）。
  */
@@ -109,6 +112,16 @@ console.log(`rc=${rcVersion}  release=${version}  dryRun=${DRY}  skipGate=${SKIP
 // ---------------------------------------------------------------- preflight
 
 step('preflight');
+// The ladder publishes to the public registry; a mirror (e.g. npmmirror) is a
+// read-only proxy and would fail *inside* a version bump. Fail before any write.
+const REQUIRED_REGISTRY = 'https://registry.npmjs.org';
+const effectiveRegistry = capture('npm', ['config', 'get', 'registry']).out.trim().replace(/\/+$/, '');
+if (effectiveRegistry !== REQUIRED_REGISTRY) {
+  die(
+    `npm registry is ${effectiveRegistry || '(empty)'}, the ladder publishes to ${REQUIRED_REGISTRY}; ` +
+      `export npm_config_registry=${REQUIRED_REGISTRY}`,
+  );
+}
 if (DRY) {
   const base = capture('git', ['rev-parse', '--short', 'HEAD']);
   console.log(`dry-run base commit: ${base.out}`);
