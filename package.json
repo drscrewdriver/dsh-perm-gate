@@ -31,7 +31,8 @@
     "CHANGELOG.ko.md",
     "CHANGELOG.pt.md",
     "THIRD_PARTY_NOTICES.md",
-    "LICENSE"
+    "LICENSE",
+    "bdd"
   ],
   "main": "lib/index.js",
   "types": "lib/index.d.ts",
