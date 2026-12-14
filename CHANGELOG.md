@@ -1,5 +1,9 @@
 # Changelog
 
+## 5.10.21-rc.1 (2026-12-14)
+
+- 预发布：BDD 镜像 `bdd/client/bridge-scope.feature` 与本切片同 commit；正式版为同构建双发。
+
 ## 5.10.20 (2026-12-14)
 
 - C 切片：BDD 镜像 `bdd/client/attention.feature` 对应 `src/client/attention.ts`；本版无额外内容提交。
