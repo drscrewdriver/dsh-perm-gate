@@ -41,6 +41,7 @@ const manifest = JSON.parse(readFileSync(MANIFEST, 'utf8'));
 const pkgPath = join(ROOT, 'package.json');
 const pkg = JSON.parse(readFileSync(pkgPath, 'utf8'));
 const PKG_NAME = pkg.name;
+const REGISTRY = pkg.publishConfig?.registry ?? 'https://registry.npmjs.org';
 
 function die(message) {
   console.error(`\n[release-slice] ABORT: ${message}`);
@@ -113,7 +114,7 @@ if (DRY) {
   console.log(`dry-run base commit: ${base.out}`);
   console.log('dry-run never publishes; undo with: git reset --hard ' + base.out + ' && git tag -d v' + rcVersion + ' v' + version);
 } else {
-  const who = capture('npm', ['whoami']);
+  const who = capture('npm', ['whoami', '--registry', REGISTRY]);
   if (who.status !== 0) die(`npm whoami failed (not logged in?): ${who.out}`);
   console.log(`npm user: ${who.out}`);
 }
@@ -171,7 +172,7 @@ function gate(label) {
 }
 
 function ensureNotPublished(v) {
-  const res = capture('npm', ['view', `${PKG_NAME}@${v}`, 'version']);
+  const res = capture('npm', ['view', `${PKG_NAME}@${v}`, 'version', '--registry', REGISTRY]);
   if (res.status === 0 && res.out.includes(v)) die(`version already on the registry: ${v}`);
   console.log(`npm view ${PKG_NAME}@${v} -> unoccupied (${res.out.split('\n')[0] || '404'})`);
 }
@@ -181,8 +182,8 @@ function publish(tag) {
     console.log(`[dry-run] would run: npm publish --tag ${tag}  (${PKG_NAME}@${currentVersion()})`);
     return;
   }
-  run('npm', ['publish', '--tag', tag]);
-  const tags = capture('npm', ['dist-tag', 'ls', PKG_NAME]);
+  run('npm', ['publish', '--tag', tag, '--registry', REGISTRY]);
+  const tags = capture('npm', ['dist-tag', 'ls', PKG_NAME, '--registry', REGISTRY]);
   console.log(tags.out);
 }
 
