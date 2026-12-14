@@ -104,8 +104,8 @@
       "rcVersion": "5.10.13-rc.1",
       "type": "C",
       "published": {
-        "rc": false,
-        "release": false
+        "rc": true,
+        "release": true
       }
     },
     {
