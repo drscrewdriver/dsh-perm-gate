@@ -1,5 +1,9 @@
 # Changelog
 
+## 5.10.50-rc.1 (2026-12-14)
+
+- 预发布：BDD 镜像 `bdd/index.feature` 与本切片同 commit；正式版为同构建双发。
+
 ## 5.10.49 (2026-12-14)
 
 - B 切片：BDD 镜像 `bdd/host-llm.feature` 对应 `src/host-llm.ts`；本版无额外内容提交。
