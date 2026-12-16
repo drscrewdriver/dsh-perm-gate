@@ -39,6 +39,13 @@ export const supportedHosts = Object.freeze([
   // 0.2.2 线（rc.1 起；alpha 不入列）
   '0.2.2-rc.1',
   '0.3.0-rc.1',
+  // 0.3.0-rc.2（2026-12-17）：CUA 转内置设置车。本插件不触 CUA 包/内置设置行，
+  // 审批面在 rc.2 零 diff（ApprovalCard 未改）。
+  '0.3.0-rc.2',
+  // 0.3.0-rc.3（2026-12-17）：审批卡新增可选 rejectCountdown（宿主强期限的「拒绝(Ns)」
+  // 文案 + 动指针/焦点即清除），只加**可选** prop、不动我们注入的
+  // conversation.approval.detail 插槽契约 → 本插件零改动即可共存。
+  '0.3.0-rc.3',
 ])
 
 /** peerDependencies / engines.dsh 共用的枚举串（精确枚举无暗坑，INDEX §B）。 */

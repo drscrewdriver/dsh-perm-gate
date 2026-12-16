@@ -10,7 +10,7 @@
  * All 13 routes of this plugin were in that shape.
  *
  * Why capability probing and not a version check: the plugin serves
- * engines.dsh >=0.1.0-rc.2 <0.3.0-0. In the 0.2.2 desktop build
+ * engines.dsh >=0.1.0-rc.2 <0.4.0-0. In the 0.2.2 desktop build
  * connection.requestRejection is real code (16 references in the asar); in
  * 0.2.3-alpha.2 it is gone and webServer.register({ auth }) is the only
  * mechanism. Measured, the same minor version exposes different APIs depending

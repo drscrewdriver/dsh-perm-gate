@@ -1,5 +1,12 @@
 # Changelog
 
+## 5.10.84 (2026-12-17)
+
+- 宿主 0.3.0-rc.2 / rc.3 声明面入库：`scripts/hosts.mjs` 枚举追加两 tag，README 四语管理块随 sync 下发。
+- 0.3.0-rc.3 审批卡新增**可选** `rejectCountdown`（宿主强期限的「拒绝 (Ns)」文案 + 指针/焦点/按键即清除）——只加可选 prop，本插件注入的槽位契约零改动：`conversation.input.dock` / `conversation.view` / `settings.section` / `plugins.bundle.config` 与 `conversation.approval.detail` 在 rc.2↔rc.3 逐点计数完全相等（51/96/199/80/17）。
+- 修正 `src/route-guard.ts` 头部注释里过期的上限：`engines.dsh >=0.1.0-rc.2 <0.3.0-0` → `<0.4.0-0`（package.json 早已是后者，注释是唯一残留）。
+- 声明面：peer 枚举与 `engines.dsh` 形状不变，矩阵未复跑。
+
 ## 5.10.83 (2026-12-14)
 
 - C 切片：BDD 镜像 `bdd/workspace-bound.feature` 对应 `src/workspace-bound.ts`；本版无额外内容提交。
