@@ -10,6 +10,7 @@ import type { Volatile, VolatileSnapshot } from '@deepseek-ai/cosmokit'
 import type { RuleAction } from './rule.js'
 import { DEFAULT_GATE_PRESETS, resolveGatePresets } from './preset.js'
 import { DEFAULT_DENY_KEYWORD_EXEMPT_TOOLS } from './deny-defaults.js'
+import { DEFAULT_MAX_ARG_CHARS, MAX_GRADER_ARG_CHARS, MIN_GRADER_ARG_CHARS } from './redact.js'
 
 /**
  * The DSH home directory: an explicit `dshHome`, else `$DSH_HOME`, else
@@ -104,6 +105,12 @@ export interface PermGateConfig {
   readonly classifierApiKey?: string
   /** Abort the llmAssist risk call after this many milliseconds. Default 20000. */
   readonly riskTimeoutMs?: number
+  /**
+   * Per-string character ceiling for the argument snapshot sent to the review
+   * model (issue #12). A longer string collapses to `[redacted:<len>B:text#<hash>]`
+   * and the grader cannot read the command at all. Range 200–20000, default 4000.
+   */
+  readonly graderArgMaxChars?: number
   /**
    * Verdict learning (llmAssist neutral-risk confirmations). When enabled,
    * neutral-risk asks that the human approves and that actually execute count
@@ -655,6 +662,8 @@ export const Config = z.object({
   classifierEffort: vol(z.union(['', 'off', 'low', 'medium', 'high'] as const).default('')),
   classifierApiKey: vol(z.string()),
   riskTimeoutMs: vol(z.number().min(1000).default(20_000)),
+  /** Per-argument char ceiling for the review-model payload (issue #12); 200 is the old default. */
+  graderArgMaxChars: vol(z.number().min(MIN_GRADER_ARG_CHARS).max(MAX_GRADER_ARG_CHARS).default(DEFAULT_MAX_ARG_CHARS)),
   riskLearning: vol(z.boolean().default(true)),
   riskSediment: vol(z.boolean().default(true)),
   classifierSource: vol(z.union(['custom', 'host'] as const).default('custom')),
@@ -758,7 +767,7 @@ export type VolatileRef<T> = Volatile<T>
 /** The config fields marked `.volatile()` — live refs inside `apply`'s config. */
 export const VOLATILE_CONFIG_KEYS = [
   'defaultAction', 'caseInsensitivePaths', 'classifierEnabled', 'classifierEndpoint',
-  'classifierModel', 'classifierEffort', 'classifierApiKey', 'riskTimeoutMs', 'riskLearning', 'riskSediment',
+  'classifierModel', 'classifierEffort', 'classifierApiKey', 'riskTimeoutMs', 'graderArgMaxChars', 'riskLearning', 'riskSediment',
   'classifierSource', 'classifierProvider', 'riskThreshold', 'learningScope',
   'attentionToast', 'attentionSound', 'attentionMinGapMs', 'grantTtlMs', 'grantMaxUses',
   'permissive', 'yolo', 'yoloWorkspaceExempt', 'rulesFallback', 'unattendedTiers', 'safenetPass', 'safenetAsk', 'allowProtectedBranchPush', 'credWriteExemptFamilies', 'presetRulesVersion', 'scriptReview', 'permissiveStrategies', 'allowlist', 'denyKeywords', 'denyKeywordsExtra', 'denyKeywordExemptTools', 'credentialPaths', 'extraContentArgKeys', 'extraOperationArgKeys', 'presetRulesSeeded', 'autoAllowTools',
@@ -789,7 +798,7 @@ export function resolveVolatileConfig(config: object): Record<string, unknown> {
   return out
 }
 
-export type ResolvedPermGateConfig = Required<Pick<PermGateConfig, 'caseInsensitivePaths' | 'grantTtlMs' | 'grantMaxUses' | 'permissive' | 'riskTimeoutMs' | 'riskLearning' | 'riskThreshold' | 'learningScope'>>
+export type ResolvedPermGateConfig = Required<Pick<PermGateConfig, 'caseInsensitivePaths' | 'grantTtlMs' | 'grantMaxUses' | 'permissive' | 'riskTimeoutMs' | 'graderArgMaxChars' | 'riskLearning' | 'riskThreshold' | 'learningScope'>>
   & Pick<PermGateConfig, 'rulesFile' | 'dshHome' | 'defaultAction' | 'classifierEnabled' | 'classifierEndpoint' | 'classifierModel' | 'classifierEffort' | 'classifierApiKey' | 'learningFile' | 'eventsFile'>
   & { readonly permissiveStrategies: PermissiveStrategies; readonly gatePresets: readonly string[] }
 
@@ -812,6 +821,7 @@ export function resolveConfig(config: PermGateConfig = {}): ResolvedPermGateConf
     classifierEffort: parsed.classifierEffort ?? '',
     classifierApiKey: parsed.classifierApiKey,
     riskTimeoutMs: parsed.riskTimeoutMs ?? 20_000,
+    graderArgMaxChars: parsed.graderArgMaxChars ?? DEFAULT_MAX_ARG_CHARS,
     riskLearning: parsed.riskLearning ?? false,
     riskThreshold: parsed.riskThreshold ?? 3,
     learningScope: parsed.learningScope ?? 'global',

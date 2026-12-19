@@ -145,4 +145,16 @@ describe('resolveConfig permissive', () => {
     expect(resolveConfig({})).toMatchObject({ riskLearning: true, riskThreshold: 1, riskTimeoutMs: 20_000 })
     expect(resolveConfig({ riskLearning: true, riskThreshold: 5 })).toMatchObject({ riskLearning: true, riskThreshold: 5 })
   })
+
+  it('defaults the grader arg ceiling to 4000 and accepts an in-range override (issue #12)', () => {
+    expect(resolveConfig({}).graderArgMaxChars).toBe(4000)
+    expect(resolveConfig({ graderArgMaxChars: 500 }).graderArgMaxChars).toBe(500)
+    expect(resolveConfig({ graderArgMaxChars: 200 }).graderArgMaxChars).toBe(200)
+    expect(resolveConfig({ graderArgMaxChars: 20_000 }).graderArgMaxChars).toBe(20_000)
+  })
+
+  it('rejects an out-of-range grader arg ceiling instead of clamping silently', () => {
+    expect(() => resolveConfig({ graderArgMaxChars: 100 })).toThrow()
+    expect(() => resolveConfig({ graderArgMaxChars: 20_001 })).toThrow()
+  })
 })

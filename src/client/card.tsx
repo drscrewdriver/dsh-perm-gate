@@ -20,6 +20,7 @@ import { pendingAfterFailure, pendingAfterSync, shownValue, SWITCH_SETTLE_MS } f
 import { DEFAULT_DENY_KEYWORDS } from '../deny-defaults.ts'
 import { LLM_PRESETS } from '../llm-presets.ts'
 import { DEFAULT_GATE_PRESETS } from '../preset.ts'
+import { DEFAULT_MAX_ARG_CHARS, MAX_GRADER_ARG_CHARS, MIN_GRADER_ARG_CHARS } from '../redact.ts'
 import { SedimentSection } from './sediment.tsx'
 import { GuidePanel, GuideRestartButton, guideSteps, isGuideSkipped } from './guide.tsx'
 import { PERM_GATE_GUIDE_STEPS } from './guide-steps.ts'
@@ -61,6 +62,8 @@ export interface PermissiveCardValue {
   classifierApiKey?: string
   /** Timeout for one llmAssist risk call (ms). */
   riskTimeoutMs?: number
+  /** Per-argument char ceiling sent to the review model (issue #12); longer values fold to a hash marker. */
+  graderArgMaxChars?: number
   /** Verdict learning: neutral-risk human confirmations may auto-allow the exact same operation later. */
   riskLearning?: boolean
   /** Confirmations required before a learned auto-allow (1–10). */
@@ -1384,6 +1387,24 @@ export function PermissiveCard({ t, scope }: PermissiveCardProps): JSX.Element {
                               </span>
                             )}
                           </div>
+                          <label style={fieldStyle}>
+                            <span style={fieldLabelStyle}>{t('card.graderArgMaxChars')}</span>
+                            <input
+                              id="plugin-config-perm-gate-grader-arg-max"
+                              type="number"
+                              min={MIN_GRADER_ARG_CHARS}
+                              max={MAX_GRADER_ARG_CHARS}
+                              step={100}
+                              value={value.graderArgMaxChars ?? DEFAULT_MAX_ARG_CHARS}
+                              disabled={readonly}
+                              style={{ ...controlStyle, width: '120px' }}
+                              onChange={(event) => {
+                                const n = Number.parseInt(event.currentTarget.value, 10)
+                                if (Number.isFinite(n) && n >= MIN_GRADER_ARG_CHARS && n <= MAX_GRADER_ARG_CHARS) void scope.set('graderArgMaxChars', n)
+                              }}
+                            />
+                          </label>
+                          <p style={hintStyle}>{t('card.graderArgMaxCharsHint')}</p>
                           <div style={rowStyle}>
                             <label htmlFor="plugin-config-perm-gate-risk-learning" style={{ fontSize: '12px' }}>{t('card.riskLearning')}</label>
                             <PillSwitch

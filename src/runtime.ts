@@ -26,7 +26,7 @@ import { classifyRisk, classifyRiskWith, graderNote, RISK_SYSTEM_PROMPT_VERSION,
 import { askDoubtKinds, buildAskContext, humanBrief, humanCardLine, humanCommand, toEventFields, toGraderPayload, type AskContext } from './ask-context.js'
 import { readScriptContents, scriptRefs, scriptsFullyCovered } from './script-review.js'
 import { pathsRealInsideWorkspace } from './workspace-bound.js'
-import { redactCommandText } from './redact.js'
+import { DEFAULT_MAX_ARG_CHARS, redactCommandText } from './redact.js'
 import { executableVariants, normalizeCommandText } from './command-normalize.js'
 import { completeViaHost, DEFAULT_HOST_MODEL, type HostLlmLike, type HostModelSelection } from './host-llm.js'
 import { chatCompletion } from './classifier.js'
@@ -307,6 +307,8 @@ export interface PermGateRuntimeOptions extends PermGateConfig {
    * Defaults to on (`config.scriptReview`).
    */
   readonly readScriptReview?: () => boolean
+  /** Optional live source of the per-argument char ceiling the grader payload is redacted with (issue #12). */
+  readonly readGraderArgMaxChars?: () => number
   /** Optional live source of the llmAssist receiver setup (endpoint/model/secret/timeout). */
   readonly readClassifyConfig?: () => ClassifierConfig
   /**
@@ -1227,6 +1229,17 @@ export class PermGateRuntime {
   }
 
   /**
+   * Per-argument character ceiling the grader payload is redacted with (issue #12).
+   * A long read-only command used to fold to a hash marker at the old 200-char
+   * default; the live setting raises it, and anything invalid/unset falls back to
+   * the module default rather than letting a bad value loosen the bound.
+   */
+  private graderArgMaxChars(): number {
+    const n = this.options.readGraderArgMaxChars?.()
+    return typeof n === 'number' && Number.isFinite(n) && n >= 1 ? Math.floor(n) : DEFAULT_MAX_ARG_CHARS
+  }
+
+  /**
    * The scripts one call will run, read for review.
    *
    * `bash ./clean-home.sh` names a file; the operation is inside it. So the body is
@@ -2009,13 +2022,15 @@ export class PermGateRuntime {
     // The grader's own projection is the single source of the attached script bodies, so
     // what leaves the host is exactly what was redacted and bounded (and exactly what
     // the human card says was attached).
-    const grader = toGraderPayload(askCtx)
+    const argMaxChars = this.graderArgMaxChars()
+    const grader = toGraderPayload(askCtx, argMaxChars)
     const req: RiskRequest = {
       tool: askCtx.tool,
       args: askCtx.args ?? {},
       reason: decision.reason,
       workspaceRoot: askCtx.workspaceRoot,
       targetResolvable: askCtx.targetResolvable,
+      argMaxChars,
       ...(grader.script_contents === undefined ? {} : { scriptContents: grader.script_contents }),
     }
     let risk: RiskVerdict
@@ -2229,15 +2244,18 @@ export class PermGateRuntime {
     note?: string
   }> {
     if (!this.classifierUsable()) return { answered: false, risky: false }
+    const argMaxChars = this.graderArgMaxChars()
+    const grader = toGraderPayload(askCtx, argMaxChars)
     const req: RiskRequest = {
       tool: askCtx.tool,
       args: askCtx.args ?? {},
       reason,
       workspaceRoot: askCtx.workspaceRoot,
       targetResolvable: askCtx.targetResolvable,
+      argMaxChars,
       // Same bodies the human would have been shown: in a human-free tier there is no
       // popup, but a script run is graded on its code either way.
-      ...(toGraderPayload(askCtx).script_contents === undefined ? {} : { scriptContents: toGraderPayload(askCtx).script_contents }),
+      ...(grader.script_contents === undefined ? {} : { scriptContents: grader.script_contents }),
     }
     const cfg = this.options.readClassifyConfig?.()
     const useHost = this.liveClassifySource() === 'host' && this.options.hostLlm !== undefined

@@ -28,7 +28,15 @@
 /** Default ceiling for a redacted command string. */
 export declare const DEFAULT_MAX_COMMAND_CHARS = 800;
 /** Default ceiling for a single argument string before it collapses to a hash. */
-export declare const DEFAULT_MAX_ARG_CHARS = 200;
+export declare const DEFAULT_MAX_ARG_CHARS = 4000;
+/**
+ * Lower bound of the configurable grader argument ceiling. It is the historical
+ * default (200), kept as the floor so an operator can always ask for the old,
+ * tighter folding behaviour (issue #12).
+ */
+export declare const MIN_GRADER_ARG_CHARS = 200;
+/** Upper bound of the configurable grader argument ceiling. */
+export declare const MAX_GRADER_ARG_CHARS = 20000;
 /** Options for {@link redactCommandText}. */
 export interface RedactOptions {
     /** Hard ceiling on the returned string; overflow is cut with a `…[+N]` tail. */

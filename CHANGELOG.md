@@ -1,5 +1,11 @@
 # Changelog
 
+## 5.10.85 (2026-12-19)
+
+- **#12 审查模型参数折叠阈值可配置**：新增 `graderArgMaxChars`（默认 4000，范围 200–20000；volatile 活读取，设置卡片「自动审查 → 策略 → 审查模型」区可手动调整，下一次工具调用即生效）。旧默认 200 会把参数里超过 200 字符的字符串整段折叠成 `[redacted:<len>B:text#<hash>]`，审查模型读不到命令正文（如带长正则的只读搜索）只能答 `unresolved`；现在阈值以内原样送审（密钥仍按规则就地脱敏、超长以 `…[+N]` 截断），超过阈值仍折叠。`redactArgs` 默认值同步由 200 提到 4000，`RiskRequest.argMaxChars` 透传，`riskUserText` 与 `toGraderPayload` 两处出境投影同一口径；`digestBody` 未改调用。
+- 卡片：`src/client/locales.ts` 十语新增 `card.graderArgMaxChars` / `card.graderArgMaxCharsHint`；README 五语补配置示例与说明。
+- 测试：`test/redact.spec.ts`、`test/ask-egress.spec.ts`、`test/ask-context.spec.ts`、`test/permissive.spec.ts` 覆盖默认值、显式覆盖、超阈值折叠、runtime（refineAsk / YOLO modelJudge）透传与配置边界；全量 92 文件 1520 passed / 1 skipped。
+
 ## 5.10.84 (2026-12-17)
 
 - 宿主 0.3.0-rc.2 / rc.3 声明面入库：`scripts/hosts.mjs` 枚举追加两 tag，README 四语管理块随 sync 下发。

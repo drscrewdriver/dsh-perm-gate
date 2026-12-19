@@ -260,6 +260,14 @@ describe('toGraderPayload — the leakage boundary', () => {
     expect(payload.workspace_root).toBe('E:\\work\\proj')
     expect(payload.target_resolvable).toBe(true)
   })
+
+  it('keeps a long command intact at the default ceiling and honours an explicit one (issue #12)', () => {
+    const command = 'rg -n --glob "!node_modules/**" ' + 'alpha|beta|gamma|delta '.repeat(20) + 'src/'
+    const longCtx = buildAskContext({ tool: 'shell', args: { command }, ruleReason: 'r' })
+    expect((toGraderPayload(longCtx).args as { command: string }).command).toBe(command)
+    expect((toGraderPayload(longCtx, 200).args as { command: string }).command)
+      .toMatch(/^\[redacted:\d+B:text#[0-9a-f]{8}]$/)
+  })
 })
 
 describe('toHumanCard — what a human needs in seconds', () => {

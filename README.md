@@ -341,6 +341,7 @@ In `cordis.yml`:
       alwaysConfirm: false       # every crossing asks; allow-controls add repeat-allow / wl-migrate buttons
       llmAssist: false           # LLM classify first, human fallback on ask/failure
       trustEscalation: true      # a cleared call's own sandbox escalation needs no prompt
+    graderArgMaxChars: 4000      # per-argument char ceiling sent to the review model (issue #12)
     yolo: false                  # unattended: never ask a human, block danger, run the rest
     yoloWorkspaceExempt: false    # YOLO only: stop treating "target unpinnable" as danger (see below)
     rulesFallback: false         # no reviewer available => decide on the rule nets alone
@@ -498,6 +499,14 @@ group** (the session's configured `llm` service, via `agentDefaultModel.currentS
 optionally overridden with `classifierProvider` / `classifierModel`). A **health test** button
 (`POST /api/dsh-perm-gate/health`) runs one minimal completion and reports latency.
 
+- **Payload ceiling** (`graderArgMaxChars`, default 4000, range 200–20000, editable in the settings
+  card): a string in the tool arguments longer than this collapses to a
+  `[redacted:<len>B:text#<hash>]` placeholder before it is sent, so the grader cannot read it at
+  all — the old default of 200 folded ordinary long commands (e.g. a read-only search with a long
+  regex) and the grader had to answer `unresolved`. Raise it so long commands reach the model
+  intact; secrets are still masked in place and an over-long value is clamped with a `…[+N]` tail.
+  The cost of a higher ceiling is more tokens per review (arguments are still capped at 50 items),
+  and it also applies to file bodies carried in arguments — keep it at 200 for the tightest egress.
 - `safe` → the call is auto-allowed (audited as the `classifier` source); no panel is shown.
 - `risky` + a **hard category** (`deletion`, `credential`, `remote`, `system`, `bulk`) → the call
   **keeps the human ask**. The classifier **never denies**: the deny path belongs to the

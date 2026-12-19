@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { redactArgs, redactCommandText, DEFAULT_MAX_COMMAND_CHARS } from '../src/redact.js'
+import { redactArgs, redactCommandText, DEFAULT_MAX_ARG_CHARS, DEFAULT_MAX_COMMAND_CHARS } from '../src/redact.js'
 
 /** The three properties redact.ts promises; each one is a security argument. */
 describe('redactCommandText — idempotency', () => {
@@ -107,21 +107,41 @@ describe('redactCommandText — bounded output', () => {
 
 describe('redactArgs', () => {
   it('keeps authority-bearing keys and masks a long file body', () => {
+    // Explicit ceiling: the collapse path is what this pins, independent of the default.
     const out = redactArgs({
       file_path: 'E:\\work\\proj\\src\\index.ts',
       content: 'const x = 1;\n'.repeat(100),
-    }) as Record<string, unknown>
+    }, { maxStringChars: 200 }) as Record<string, unknown>
     expect(out.file_path).toBe('E:\\work\\proj\\src\\index.ts')
     expect(typeof out.content).toBe('string')
     expect(out.content as string).toMatch(/^\[redacted:\d+B:text#[0-9a-f]{8}]$/)
   })
 
+  it('keeps a long read-only command readable at the default ceiling (issue #12)', () => {
+    // The reported shape: a >200-char command used to fold to a hash marker, so the
+    // review model could not tell a read-only search from a wipe. Spaces and pipes
+    // keep it clear of the b64 rule, so only the ceiling is under test here.
+    const command = 'rg -n --glob "!node_modules/**" ' + 'alpha|beta|gamma|delta '.repeat(20) + 'src/'
+    const out = redactArgs({ command }) as { command: string }
+    expect(out.command).toBe(command)
+    expect(out.command).not.toMatch(/^\[redacted:\d+B:text#/)
+  })
+
+  it('still collapses above the ceiling and honours an explicit one', () => {
+    const long = 'x'.repeat(DEFAULT_MAX_ARG_CHARS + 1)
+    expect((redactArgs({ command: long }) as { command: string }).command)
+      .toMatch(/^\[redacted:\d+B:text#[0-9a-f]{8}]$/)
+    const custom = redactArgs({ command: 'x'.repeat(300) }, { maxStringChars: 200 }) as { command: string }
+    expect(custom.command).toMatch(/^\[redacted:\d+B:text#[0-9a-f]{8}]$/)
+  })
+
   it('is stable for the same body and differs for a different one', () => {
-    const a = redactArgs({ content: 'hello world '.repeat(40) }) as { content: string }
-    const b = redactArgs({ content: 'hello world '.repeat(40) }) as { content: string }
-    const c = redactArgs({ content: 'goodbye world '.repeat(40) }) as { content: string }
+    const a = redactArgs({ content: 'hello world '.repeat(400) }) as { content: string }
+    const b = redactArgs({ content: 'hello world '.repeat(400) }) as { content: string }
+    const c = redactArgs({ content: 'goodbye world '.repeat(400) }) as { content: string }
     expect(a.content).toBe(b.content)
     expect(a.content).not.toBe(c.content)
+    expect(a.content).toMatch(/^\[redacted:\d+B:text#[0-9a-f]{8}]$/)
   })
 
   it('idempotent on nested objects and arrays', () => {
@@ -151,7 +171,7 @@ describe('redactArgs', () => {
     expect(wide.list.length).toBe(51)
     expect(wide.list[50]).toBe('[redacted:70:more]')
 
-    let deep: Record<string, unknown> = { leaf: 'x'.repeat(400) }
+    let deep: Record<string, unknown> = { leaf: 'x'.repeat(DEFAULT_MAX_ARG_CHARS + 10) }
     for (let i = 0; i < 12; i += 1) deep = { nested: deep }
     const out = redactArgs(deep) as { nested: Record<string, unknown> }
     expect(JSON.stringify(out)).toMatch(/\[redacted:\d+:depth]/)

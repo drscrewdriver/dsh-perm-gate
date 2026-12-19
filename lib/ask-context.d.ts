@@ -128,7 +128,7 @@ export declare const GRADER_SCRIPT_BODY_CHARS = 20000;
  * Project for egress to the grader. Tier knobs and the rule layer's own verdict
  * are stripped by design — see the module comment.
  */
-export declare function toGraderPayload(ctx: AskContext): GraderPayload;
+export declare function toGraderPayload(ctx: AskContext, maxArgChars?: number): GraderPayload;
 /** What the human approving this call should be shown. */
 export interface HumanCard {
     readonly tool: string;

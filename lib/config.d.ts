@@ -53,6 +53,12 @@ export interface PermGateConfig {
     /** Abort the llmAssist risk call after this many milliseconds. Default 20000. */
     readonly riskTimeoutMs?: number;
     /**
+     * Per-string character ceiling for the argument snapshot sent to the review
+     * model (issue #12). A longer string collapses to `[redacted:<len>B:text#<hash>]`
+     * and the grader cannot read the command at all. Range 200–20000, default 4000.
+     */
+    readonly graderArgMaxChars?: number;
+    /**
      * Verdict learning (llmAssist neutral-risk confirmations). When enabled,
      * neutral-risk asks that the human approves and that actually execute count
      * toward auto-allowing the exact same operation later. Default false.
@@ -530,6 +536,8 @@ export declare const Config: z<Schemastery.ObjectS<NoInfer<{
     classifierEffort: z<"" | "off" | "low" | "medium" | "high", "" | "off" | "low" | "medium" | "high", "defined">;
     classifierApiKey: z<string, string, "plain">;
     riskTimeoutMs: z<number, number, "defined">;
+    /** Per-argument char ceiling for the review-model payload (issue #12); 200 is the old default. */
+    graderArgMaxChars: z<number, number, "defined">;
     riskLearning: z<boolean, boolean, "defined">;
     riskSediment: z<boolean, boolean, "defined">;
     classifierSource: z<"host" | "custom", "host" | "custom", "defined">;
@@ -634,6 +642,8 @@ export declare const Config: z<Schemastery.ObjectS<NoInfer<{
     classifierEffort: z<"" | "off" | "low" | "medium" | "high", "" | "off" | "low" | "medium" | "high", "defined">;
     classifierApiKey: z<string, string, "plain">;
     riskTimeoutMs: z<number, number, "defined">;
+    /** Per-argument char ceiling for the review-model payload (issue #12); 200 is the old default. */
+    graderArgMaxChars: z<number, number, "defined">;
     riskLearning: z<boolean, boolean, "defined">;
     riskSediment: z<boolean, boolean, "defined">;
     classifierSource: z<"host" | "custom", "host" | "custom", "defined">;
@@ -731,12 +741,12 @@ export declare const Config: z<Schemastery.ObjectS<NoInfer<{
 /** Live reference the 0.1.7 loader hands `apply` for `.volatile()` config fields. */
 export type VolatileRef<T> = Volatile<T>;
 /** The config fields marked `.volatile()` — live refs inside `apply`'s config. */
-export declare const VOLATILE_CONFIG_KEYS: readonly ["defaultAction", "caseInsensitivePaths", "classifierEnabled", "classifierEndpoint", "classifierModel", "classifierEffort", "classifierApiKey", "riskTimeoutMs", "riskLearning", "riskSediment", "classifierSource", "classifierProvider", "riskThreshold", "learningScope", "attentionToast", "attentionSound", "attentionMinGapMs", "grantTtlMs", "grantMaxUses", "permissive", "yolo", "yoloWorkspaceExempt", "rulesFallback", "unattendedTiers", "safenetPass", "safenetAsk", "allowProtectedBranchPush", "credWriteExemptFamilies", "presetRulesVersion", "scriptReview", "permissiveStrategies", "allowlist", "denyKeywords", "denyKeywordsExtra", "denyKeywordExemptTools", "credentialPaths", "extraContentArgKeys", "extraOperationArgKeys", "presetRulesSeeded", "autoAllowTools", "sessionSweep", "searchUp", "badFilePolicy", "maxChainLength", "networkEnabled", "networkMode", "networkUnlisted", "networkUnattributed", "networkLoopback", "networkBind", "networkPort", "networkNoProxy", "networkInjectEnv", "networkAskTimeoutMs", "networkGrantTtlMs", "rules", "sandboxEnabled", "sandboxMode", "sandboxProxy", "sandboxLoopback"];
+export declare const VOLATILE_CONFIG_KEYS: readonly ["defaultAction", "caseInsensitivePaths", "classifierEnabled", "classifierEndpoint", "classifierModel", "classifierEffort", "classifierApiKey", "riskTimeoutMs", "graderArgMaxChars", "riskLearning", "riskSediment", "classifierSource", "classifierProvider", "riskThreshold", "learningScope", "attentionToast", "attentionSound", "attentionMinGapMs", "grantTtlMs", "grantMaxUses", "permissive", "yolo", "yoloWorkspaceExempt", "rulesFallback", "unattendedTiers", "safenetPass", "safenetAsk", "allowProtectedBranchPush", "credWriteExemptFamilies", "presetRulesVersion", "scriptReview", "permissiveStrategies", "allowlist", "denyKeywords", "denyKeywordsExtra", "denyKeywordExemptTools", "credentialPaths", "extraContentArgKeys", "extraOperationArgKeys", "presetRulesSeeded", "autoAllowTools", "sessionSweep", "searchUp", "badFilePolicy", "maxChainLength", "networkEnabled", "networkMode", "networkUnlisted", "networkUnattributed", "networkLoopback", "networkBind", "networkPort", "networkNoProxy", "networkInjectEnv", "networkAskTimeoutMs", "networkGrantTtlMs", "rules", "sandboxEnabled", "sandboxMode", "sandboxProxy", "sandboxLoopback"];
 /** Resolve one possibly-volatile field: a live ref on 0.1.7+, a plain value otherwise. */
 export declare function readVolatileValue<T>(value: T | Volatile<T> | undefined): VolatileSnapshot<T> | undefined;
 /** Shallow-resolve every volatile field into a plain snapshot (one per read). */
 export declare function resolveVolatileConfig(config: object): Record<string, unknown>;
-export type ResolvedPermGateConfig = Required<Pick<PermGateConfig, 'caseInsensitivePaths' | 'grantTtlMs' | 'grantMaxUses' | 'permissive' | 'riskTimeoutMs' | 'riskLearning' | 'riskThreshold' | 'learningScope'>> & Pick<PermGateConfig, 'rulesFile' | 'dshHome' | 'defaultAction' | 'classifierEnabled' | 'classifierEndpoint' | 'classifierModel' | 'classifierEffort' | 'classifierApiKey' | 'learningFile' | 'eventsFile'> & {
+export type ResolvedPermGateConfig = Required<Pick<PermGateConfig, 'caseInsensitivePaths' | 'grantTtlMs' | 'grantMaxUses' | 'permissive' | 'riskTimeoutMs' | 'graderArgMaxChars' | 'riskLearning' | 'riskThreshold' | 'learningScope'>> & Pick<PermGateConfig, 'rulesFile' | 'dshHome' | 'defaultAction' | 'classifierEnabled' | 'classifierEndpoint' | 'classifierModel' | 'classifierEffort' | 'classifierApiKey' | 'learningFile' | 'eventsFile'> & {
     readonly permissiveStrategies: PermissiveStrategies;
     readonly gatePresets: readonly string[];
 };

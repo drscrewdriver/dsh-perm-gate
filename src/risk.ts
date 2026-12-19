@@ -94,6 +94,12 @@ export interface RiskRequest {
    * is asked to judge a filename and can honestly answer `safe`.
    */
   readonly scriptContents?: readonly { ref: string, path: string, body?: string, truncated?: boolean, unreadable?: string }[]
+  /**
+   * Per-string ceiling for the redacted args snapshot (issue #12). Unset keeps
+   * `DEFAULT_MAX_ARG_CHARS`; the runtime passes the user's `graderArgMaxChars`.
+   * A value above the ceiling collapses to `[redacted:<len>B:text#<hash>]`.
+   */
+  readonly argMaxChars?: number
 }
 
 /**
@@ -206,7 +212,12 @@ export function riskUserText(req: RiskRequest): string {
   // whole — file bodies and inline credentials included — to a user-configured
   // third-party endpoint, while `classifier.ts` documented that secrets had been
   // stripped upstream. They had not.
-  const args = redactArgs(req.args ?? {}) as Record<string, unknown>
+  // Issue #12: the per-string ceiling is the caller's choice (`argMaxChars`), so a
+  // long read-only command reaches the grader intact instead of folding to a hash.
+  const args = redactArgs(
+    req.args ?? {},
+    req.argMaxChars === undefined ? {} : { maxStringChars: req.argMaxChars },
+  ) as Record<string, unknown>
   // Surface the working directory so the LLM can see temp/build paths, and give
   // it the scope anchor its own prompt already relies on.
   if (typeof args.cwd !== 'string' && typeof args.workdir === 'string') args.__cwd = args.workdir

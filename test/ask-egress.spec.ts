@@ -6,6 +6,7 @@ import { PermGateRuntime } from '../src/runtime.js'
 import { hardDenyReason } from '../src/engine.js'
 import { EventLog } from '../src/events.js'
 import { riskUserText, RISK_SYSTEM_PROMPT_VERSION, type RiskRequest, type RiskVerdict } from '../src/risk.js'
+import { DEFAULT_MAX_ARG_CHARS } from '../src/redact.js'
 
 /** What the risk grader is actually sent, and how an outage is labelled. */
 describe('riskUserText — the egress boundary', () => {
@@ -24,11 +25,24 @@ describe('riskUserText — the egress boundary', () => {
   it('never ships file bodies', () => {
     const text = riskUserText({
       tool: 'write', reason: 'r',
-      args: { file_path: 'E:\\work\\proj\\src\\a.ts', content: 'SECRET_TOKEN=abcdefghijklmnop123456\n'.repeat(30) },
+      args: { file_path: 'E:\\work\\proj\\src\\a.ts', content: 'SECRET_TOKEN=abcdefghijklmnop123456\n'.repeat(200) },
     })
     expect(text).not.toContain('SECRET_TOKEN=abcdef')
     expect(text).toMatch(/\[redacted:\d+B:text#[0-9a-f]{8}]/)
     expect(text).toContain('a.ts')
+  })
+
+  it('lets a long read-only command reach the grader instead of folding it (issue #12)', () => {
+    const command = 'rg -n --glob "!node_modules/**" ' + 'alpha|beta|gamma|delta '.repeat(20) + 'src/'
+    const text = riskUserText({ tool: 'shell', reason: 'r', args: { command } })
+    expect((JSON.parse(text) as { args: { command: string } }).args.command).toBe(command)
+  })
+
+  it('honours an explicit per-request ceiling', () => {
+    const command = 'rg -n --glob "!node_modules/**" ' + 'alpha|beta|gamma|delta '.repeat(20) + 'src/'
+    const text = riskUserText({ tool: 'shell', reason: 'r', args: { command }, argMaxChars: 200 })
+    expect((JSON.parse(text) as { args: { command: string } }).args.command)
+      .toMatch(/^\[redacted:\d+B:text#[0-9a-f]{8}]$/)
   })
 
   it('adds the scope anchor and the opacity flag only when known', () => {
@@ -80,6 +94,47 @@ describe('refineAsk — what the grader is handed, and how failure reads', () =>
     expect(seen).toHaveLength(1)
     expect(seen[0].workspaceRoot).toBe('E:\\work\\proj')
     expect(seen[0].targetResolvable).toBe(true)
+  })
+
+  it('carries the live grader arg ceiling into the risk request (issue #12)', async () => {
+    const seen: RiskRequest[] = []
+    const tuned = new PermGateRuntime({
+      rulesFile: undefined,
+      permissive: true,
+      permissiveStrategies: { llmAssist: true },
+      riskHook: async (req) => { seen.push(req); return { kind: 'risky', category: 'neutral' } },
+      readGraderArgMaxChars: () => 512,
+    })
+    const ask = tuned.decideExecution(EXEC)
+    await tuned.refineAsk(EXEC, ask as never)
+    expect(seen).toHaveLength(1)
+    expect(seen[0].argMaxChars).toBe(512)
+
+    // No reader: the request still carries the module default, not `undefined`.
+    const plain = runtimeWith(async (req) => { seen.push(req); return { kind: 'risky', category: 'neutral' } })
+    await plain.refineAsk(EXEC, plain.decideExecution(EXEC) as never)
+    expect(seen[1].argMaxChars).toBe(DEFAULT_MAX_ARG_CHARS)
+  })
+
+  it('the human-free YOLO path carries the same ceiling (modelJudge)', async () => {
+    const seen: RiskRequest[] = []
+    const r = new PermGateRuntime({
+      rulesFile: undefined,
+      yolo: true,
+      riskHook: async (req) => { seen.push(req); return { kind: 'safe' } },
+      readGraderArgMaxChars: () => 512,
+    })
+    const exec = {
+      name: 'bash',
+      arguments: { command: 'git status' },
+      cwd: 'E:\\work\\proj',
+      sessionId: 's-yolo',
+      events: [{ type: 'permission/preset', data: { preset: 'permissive-yolo' } }],
+    }
+    const ask = r.decideExecution(exec)
+    await r.resolveYolo(exec, ask as never)
+    expect(seen).toHaveLength(1)
+    expect(seen[0].argMaxChars).toBe(512)
   })
 
   it('marks an opaque payload unresolvable instead of letting it read as ordinary', async () => {

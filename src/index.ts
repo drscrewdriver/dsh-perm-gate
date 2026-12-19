@@ -21,7 +21,7 @@ import { registerSettingsBridgeRoutes } from './bridge.js'
 import type { HostLlmLike } from './host-llm.js'
 import { buildReceiverInfo } from './receiver-info.js'
 import { composeReviewOpinion } from './feedback.js'
-import { redactCommandText } from './redact.js'
+import { DEFAULT_MAX_ARG_CHARS, redactCommandText } from './redact.js'
 import { readRulesView, readRulesViewFromSettings } from './rules-view.js'
 import { registerGateCommand, type GateRulesView, type GateVerdict } from './tui-command.js'
 import { PermGateRuntime, type ApprovalRequestLike, type NetworkApprovalRequest, type PermissiveState, type PreToolDecisionLike, type ToolExecutionLike, type ToolResultLike } from './runtime.js'
@@ -671,6 +671,9 @@ export function apply(ctx: Context, config: Record<string, unknown> = {}): PermG
     // Script review (on by default): the body of every script a call runs rides the
     // review, so neither the grader nor the human is judging a bare filename.
     readScriptReview: () => current().scriptReview ?? true,
+    // Per-argument character ceiling for the grader payload (issue #12): long
+    // commands reach the review model intact instead of folding to a hash marker.
+    readGraderArgMaxChars: () => current().graderArgMaxChars ?? DEFAULT_MAX_ARG_CHARS,
     // Read the llmAssist receiver (endpoint/model/secret/timeout) live from the
     // same namespace, so editing the settings card applies to the next tool call.
     readClassifyConfig: () => {

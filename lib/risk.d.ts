@@ -93,6 +93,12 @@ export interface RiskRequest {
         truncated?: boolean;
         unreadable?: string;
     }[];
+    /**
+     * Per-string ceiling for the redacted args snapshot (issue #12). Unset keeps
+     * `DEFAULT_MAX_ARG_CHARS`; the runtime passes the user's `graderArgMaxChars`.
+     * A value above the ceiling collapses to `[redacted:<len>B:text#<hash>]`.
+     */
+    readonly argMaxChars?: number;
 }
 /**
  * Prompt identity, recorded with every verdict.

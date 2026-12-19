@@ -190,6 +190,8 @@ export interface PermGateRuntimeOptions extends PermGateConfig {
      * Defaults to on (`config.scriptReview`).
      */
     readonly readScriptReview?: () => boolean;
+    /** Optional live source of the per-argument char ceiling the grader payload is redacted with (issue #12). */
+    readonly readGraderArgMaxChars?: () => number;
     /** Optional live source of the llmAssist receiver setup (endpoint/model/secret/timeout). */
     readonly readClassifyConfig?: () => ClassifierConfig;
     /**
@@ -544,6 +546,13 @@ export declare class PermGateRuntime {
     isRulesFallback(): boolean;
     /** Whether script-body review is live (default on). */
     isScriptReview(): boolean;
+    /**
+     * Per-argument character ceiling the grader payload is redacted with (issue #12).
+     * A long read-only command used to fold to a hash marker at the old 200-char
+     * default; the live setting raises it, and anything invalid/unset falls back to
+     * the module default rather than letting a bad value loosen the bound.
+     */
+    private graderArgMaxChars;
     /**
      * The scripts one call will run, read for review.
      *

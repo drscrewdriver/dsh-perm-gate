@@ -350,6 +350,7 @@ Em `cordis.yml`:
       alwaysConfirm: false       # every crossing asks; allow-controls add repeat-allow / wl-migrate buttons
       llmAssist: false           # LLM classify first, human fallback on ask/failure
       trustEscalation: true      # a cleared call's own sandbox escalation needs no prompt
+    graderArgMaxChars: 4000      # per-argument char ceiling sent to the review model (issue #12)
     yolo: false                  # unattended: never ask a human, block danger, run the rest
     yoloWorkspaceExempt: false    # YOLO only: stop treating "target unpinnable" as danger (see below)
     rulesFallback: false         # no reviewer available => decide on the rule nets alone
@@ -507,6 +508,15 @@ serviço `llm` configurado da sessão, via `agentDefaultModel.currentSelection`,
 sobrepuesto por `classifierProvider` / `classifierModel`). Um botão de **teste de saúde**
 (`POST /api/dsh-perm-gate/health`) roda uma completion mínima e reporta a latência.
 
+- **Teto do payload** (`graderArgMaxChars`, padrão 4000, faixa 200–20000, editável no cartão de
+  configurações): uma string nos argumentos da ferramenta mais longa que isto é recolhida num
+  marcador `[redacted:<comprimento>B:text#<hash>]` antes do envio, de modo que o avaliador não
+  consegue lê-la — o antigo padrão de 200 recolhia comandos longos comuns (ex.: uma busca somente
+  leitura com uma regex longa) e o avaliador só podia responder `unresolved`. Aumente-o para que
+  comandos longos cheguem intactos; segredos continuam mascarados no lugar e um valor longo demais é
+  cortado com um sufixo `…[+N]`. O custo de um teto maior é mais tokens por revisão (os argumentos
+  ainda são limitados a 50 itens), e ele também se aplica a corpos de arquivo carregados nos
+  argumentos — mantenha 200 para a saída mais restrita.
 - `safe` → a chamada é auto-permitida (auditada como a fonte `classifier`); nenhum painel é mostrado.
 - `risky` + uma **categoria dura** (`deletion`, `credential`, `remote`, `system`, `bulk`) → a
   chamada **mantém o ask humano**. O classificador **nunca nega**: o caminho de negação pertence
