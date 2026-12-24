@@ -16,7 +16,7 @@
 - [Changelog em português](./CHANGELOG.pt.md)
 
 `dsh-perm-gate` version **2.4.1**. Continue with the [README](./README.md) for the
-decision chain, the rules file format and the 自动审查 tier.
+decision chain, the rules file format and the Auto review tier.
 
 ## Requirements
 
@@ -45,7 +45,7 @@ covers both lines and how the tags are published.
 dsh plugin --profile web add dsh-perm-gate
 ```
 
-This pulls the published package, applies its `cordis.patch.yml` (the 自动审查
+This pulls the published package, applies its `cordis.patch.yml` (the Auto review
 session tier plus the plugin entry) and assembles both halves.
 
 ## Install from source
@@ -92,7 +92,7 @@ dsh profile reload --profile web
 
 ## After a **DSH** upgrade: re-apply the composer glyph patch
 
-The 自动审查（高权限） tier shows the same shield+eye glyph as 自动审查 only because
+The Auto review (elevated access) tier shows the same shield+eye glyph as Auto review only because
 `scripts/patch-permission-glyph.mjs` added it to a **closed map inside a DSH host
 package**. DSH gives host-configured tiers no glyph by design — the map's own
 comment reads *"host-configured names outside the design set get none"* — and the
@@ -148,7 +148,7 @@ and `dsh-movein-permissions`.
    entry above.
 3. Delete any preset overrides those plugins contributed — `cordis.patch.yml`
    **replaces** `permission.config.presets` wholesale, so stale per-key patches
-   from other plugins can silently drop the 自动审查 tier (or a built-in one).
+   from other plugins can silently drop the Auto review tier (or a built-in one).
 4. Reload the profile and verify with `--list` (below).
 
 ## Verify
@@ -173,7 +173,7 @@ Expected `--list` output shape:
 }
 ```
 
-In the UI, **Settings → Plugins → 自动审查** should render one
+In the UI, **Settings → Plugins → Auto review** should render one
 switch plus the four backend strategy toggles.
 
 ## Uninstall
@@ -183,17 +183,17 @@ dsh plugin --profile web remove dsh-perm-gate
 dsh profile reload --profile web
 ```
 
-Removing the plugin also removes its patch contribution, so the 自动审查 tier
+Removing the plugin also removes its patch contribution, so the Auto review tier
 disappears from the session permission picker again.
 
 ## Troubleshooting
 
-**The 自动审查 tier is missing from the permission picker.**
+**The Auto review tier is missing from the permission picker.**
 The DSH bundle patch replaces the whole `permission.config.presets` map instead of
 merging per key. Reload the profile so `cordis.patch.yml` is re-applied, and make
 sure no later plugin overwrites `presets`.
 
-**自动审查（高权限） lost its icon in the composer.**
+**Auto review (elevated access) lost its icon in the composer.**
 A DSH upgrade or reinstall replaced the host bundle the glyph was patched into;
 re-running the plugin install will not bring it back. Run
 `npx dsh-perm-gate-patch-glyph` and reload. The tier itself is
@@ -206,14 +206,14 @@ fails loud at load — it is never silently disabled.
 
 **`llmAssist` never fires.**
 It needs `classifierEndpoint`, `classifierModel` and `classifierApiKey` (set them
-in **Settings → Plugins → 自动审查** or in `cordis.yml`). Any
+in **Settings → Plugins → Auto review** or in `cordis.yml`). Any
 missing value or network error falls back to the human seam — the gate is
 fail-closed by design.
 
 **The Approvals tab stays empty.**
 The gate is scoped to the tiers listed in `gatePresets` (default
 `['permissive']`), so it records nothing while the session runs in another tier —
-pick 自动审查 in the permission picker for the session you want recorded. A
+pick Auto review in the permission picker for the session you want recorded. A
 session that has never selected a preset is out of scope too. New sessions start
 in the tier named by the `permission.defaultPreset` setting.
 

@@ -100,11 +100,11 @@ cross-plugin version coupling.
   malformed rules, and source-hash compile caching.
 - **Audit** — every decision is logged as an `{ignorable:true}` event with its `callId`; the
   model-visible reason matches the recorded outcome.
-- **自动审查 tier** (`permissive`, plus `permissive-full`) — an **independent approval mode**
+- **Auto review tier** (`permissive`, plus `permissive-full`) — an **independent approval mode**
   (separate from read-only, full-access and whitelist tiers) that is neither "auto-approve" nor
   blanket trust. Front-end exposes a **single switch** (`permissive`); the four backend strategies
   are **combinable** and driven by plugin settings — still fail-closed against P0. The permission
-  picker and the settings row both show it under the product label 自动审查, with no icon. The
+  picker and the settings row both show it under the product label Auto review, with no icon. The
   `permissive-full` variant keeps the identical approval behaviour but drops the built-in file
   sandbox, which otherwise denies the named pipes `git clone` / Cygwin / ConPTY need.
 - **Sandbox-escalation auto-answer** (`trustEscalation`) — a sandbox escalation is asked from
@@ -281,9 +281,9 @@ you know your host's clients ignore the proxy environment.
 Query the live state at `GET /api/dsh-perm-gate/network` (mode, bind, port,
 proxy liveness, env-injection state, block counters, recent blocks).
 
-## The 自动审查 tier (machine value `permissive`)
+## The Auto review tier (machine value `permissive`)
 
-自动审查 is an **independent approval tier** in the DSH permission picker, parallel to
+Auto review is an **independent approval tier** in the DSH permission picker, parallel to
 Read Only / Workspace Write / Full access / Whitelist. It is **not** generic "auto-approval" and
 never mints blanket authority: it only narrows or widens the seam *before* the human/LLM step
 while P0 hard-deny stays monotonic and non-negotiable **within the gate's own scope**.
@@ -302,13 +302,13 @@ coupling them forced a bad trade:
 
 | Picker label | Machine value | sandbox | approval |
 |--------------|---------------|---------|----------|
-| 自动审查 | `permissive` | `workspace-write` | `ask` |
-| 自动审查（高权限） | `permissive-full` | `danger-full-access` | `ask` |
+| Auto review (dsh sandbox) | `permissive` | `workspace-write` | `ask` |
+| Auto review (elevated access) | `permissive-full` | `danger-full-access` | `ask` |
 
 The plain tier keeps the built-in file sandbox. That sandbox also denies the named pipes a child
 process needs to start, so `git clone`, MSYS2/Cygwin `sh.exe` and ConPTY fail under it with
 `Win32 error 5` / `couldn't create signal pipe`. Because the gate is active **only** in the tiers
-listed in `gatePresets`, wanting the gate meant accepting that restriction. 自动审查（高权限）
+listed in `gatePresets`, wanting the gate meant accepting that restriction. Auto review (elevated access)
 removes the coupling: identical approval behaviour, no file-sandbox restriction. The tier's own
 description states the trade plainly — the workflow is smoother, approvals still apply per call,
 but there is **no system sandbox left as a backstop**. Both are in the
@@ -318,11 +318,12 @@ default `gatePresets`, so either one gives you the full P0–P4 chain — the ga
 The picker label is a **host-supplied product string**, not a per-locale dictionary entry: DSH
 renders a plugin tier's `name:` verbatim on both permission surfaces (the General-settings
 default row and the composer picker) and only supplies its own localized labels for the three
-built-in values, so `cordis.patch.yml` ships the Chinese label for every session.
+built-in values, so `cordis.patch.yml` ships the English label for every session; a zh session
+sees it among its Chinese built-in labels until the host localizes plugin tier names.
 
 The **icon** is a different story. The composer's glyph map is closed, and its own comment states
 the rule: *host-configured names outside the design set get none.* `permissive` is a built-in
-value, so 自动审查 already has a shield+eye glyph; `permissive-full` gets the same glyph only
+value, so Auto review already has a shield+eye glyph; `permissive-full` gets the same glyph only
 because `npx dsh-perm-gate-patch-glyph` adds it to that map. That patch edits a **host**
 package, so it is lost on every DSH upgrade — see
 [After a DSH upgrade](./INSTALL.md#after-a-dsh-upgrade-re-apply-the-composer-glyph-patch).
@@ -424,7 +425,7 @@ Three switches change **who decides**, seven keys change **what is known**. They
   advertises a model must not report one it never got.
 - `rulesFallback` — degraded review. Only when there is **no reviewer** (none configured, or the
   endpoint gave no verdict) the deterministic nets decide instead of parking the call on a popup
-  nobody will answer. While a reviewer answers, nothing changes. It governs the ordinary 自动审查
+  nobody will answer. While a reviewer answers, nothing changes. It governs the ordinary Auto review
   tiers (`permissive`, `permissive-full`); the three tiers that own an implementation already say
   who answers, so this switch does not degrade them.
 - `scriptReview` (on by default) — when a call runs a script, its body is read (bounded, never
@@ -475,7 +476,7 @@ prompt asking you to approve the sandbox widening.
 the host's `callId`, which the escalation request repeats) and answers the escalation
 `allowed-once` itself. It applies only when *all* hold:
 
-- the 自动审查 tier is on and `trustEscalation` is on;
+- the Auto review tier is on and `trustEscalation` is on;
 - the request carries a `callId` the gate cleared, with a matching tool name;
 - the reason is a recognized escalation naming `workspace-write` or `danger-full-access`.
 
@@ -548,18 +549,18 @@ channel existed), with `tools/result` settling the same ask as a fallback when t
 correlate it. Approvals report the post-approval learning progress (`n`/threshold), and the notice
 strip labels all three terminal states.
 
-自动审查 and 自动审查（高权限） both draw the shield+eye glyph in the picker — the first from DSH's
+Auto review and Auto review (elevated access) both draw the shield+eye glyph in the picker — the first from DSH's
 built-in map, the second from the host patch the installation guide describes. Without that patch
 the second tier is text-only on every surface; its label and its gating are unaffected.
 
 ### A selectable session tier
 
 `cordis.patch.yml` adds a `permissive` preset (`sandbox: workspace-write`, `approval: ask`, name
-**自动审查**) between Workspace Write and Full access. The DSH bundle patch replaces the whole
+**Auto review (dsh sandbox)**) between Workspace Write and Full access. The DSH bundle patch replaces the whole
 `permission.config.presets` map rather than merging per key, so the file also restates the three
 built-ins (`read-only` / `workspace-write` / `danger-full-access`, from
 `@deepseek-ai/dsh-base/cordis.patch.yml`); `test/patch-presets.spec.ts` pins that key set. So the
-session permission picker offers 自动审查 as an independent selectable approval tier, not a
+session permission picker offers Auto review as an independent selectable approval tier, not a
 generic "auto-approval" mode.
 
 The gate is active **only in the tiers listed in `gatePresets`** (default
@@ -572,11 +573,11 @@ an ask (unanswerable there — the approval seam rejects before any answerer run
 `the user rejected tool "..."` with no panel) or with a hard-deny would silently contradict the
 tier the user chose. `gatePresets: ['*']` makes the gate global again (hard-deny included);
 inside an active tier an `ask` is still degraded to passthrough when the session's effective
-approval policy is `never` — which is why both 自动审查 tiers declare `approval: ask`.
+approval policy is `never` — which is why both Auto review tiers declare `approval: ask`.
 
 ### Configurable in the UI
 
-The tier is also adjustable at runtime from **Settings → Plugins → 自动审查**
+The tier is also adjustable at runtime from **Settings → Plugins → Auto review**
 (a `settings.plugins.tab` page rendered by the plugin's browser client): one switch toggles
 `permissive`, and four toggles edit the backend `permissiveStrategies`. The host reads the
 namespace live, so a change applies to the next tool call without a restart. This is an

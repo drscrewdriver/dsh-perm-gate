@@ -46,16 +46,16 @@ describe('cordis.patch.yml permission presets', () => {
     expect(presets['danger-full-access']).toMatchObject({ sandbox: 'danger-full-access', approval: 'never' })
   })
 
-  it('adds the 自动审查 tier with a label and description', () => {
+  it('adds the Auto review tier with a label and description', () => {
     expect(presets['permissive']).toMatchObject({
       sandbox: 'workspace-write',
       approval: 'ask',
-      name: '自动审查（dsh沙箱中）',
+      name: 'Auto review (dsh sandbox)',
     })
     expect(presets['permissive']?.description).toBeTruthy()
   })
 
-  it('adds the full-access 自动审查 tier: same approval, no sandbox restriction', () => {
+  it('adds the full-access Auto review tier: same approval, no sandbox restriction', () => {
     // `sandbox` and `approval` are independent knobs. `permissive` keeps the
     // file sandbox, which also denies the named pipes a child needs — git
     // clone, MSYS2 sh.exe and ConPTY fail under it. This tier lifts only the
@@ -63,7 +63,7 @@ describe('cordis.patch.yml permission presets', () => {
     expect(presets['permissive-full']).toMatchObject({
       sandbox: 'danger-full-access',
       approval: 'ask',
-      name: '自动审查（高权限）',
+      name: 'Auto review (elevated access)',
     })
     expect(presets['permissive-full']?.description).toBeTruthy()
   })
@@ -108,7 +108,7 @@ describe('cordis.patch.yml permission presets', () => {
       expect(name).not.toBe('')
       expect(name).not.toMatch(/^[a-z0-9]+(-[a-z0-9]+)*$/)
     }
-    expect(presets['permissive']?.name).toBe('自动审查（dsh沙箱中）')
+    expect(presets['permissive']?.name).toBe('Auto review (dsh sandbox)')
   })
 
   it('never uses the reserved `custom` key', () => {

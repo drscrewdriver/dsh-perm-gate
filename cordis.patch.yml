@@ -1,23 +1,27 @@
 # dsh-perm-gate profile patch.
 #
 # Two jobs:
-# 1) Add the plugin's own "自动审查" session approval tiers to the DSH
+# 1) Add the plugin's own "Auto review" session approval tiers to the DSH
 #    permission picker, and restate the built-in tiers it must not drop.
 # 2) Insert the plugin itself (host half) into the profile.
 #
-# The tier's DISPLAY NAME is the Chinese product label, matching every official
-# 0.1.2 permission label (仅可查看 / 工作区内修改 / 完全权限) in a zh session. Both
-# permission surfaces — the General-settings default row and the composer
+# The tier's DISPLAY NAME is the English product label, matching the official
+# permission labels (Read Only / Workspace Write / Full access) in an en
+# session. Both permission surfaces — the General-settings default row and the composer
 # picker — render a host-supplied name verbatim unless the value is one of the
 # three built-ins, so a single `name:` string is what both show; neither surface
 # is localized per-dictionary for plugin-contributed tiers. The machine value
 # stays `permissive`: it is the key `gatePresets` matches and the value the
-# permission projection reports, so only the label text is user-facing.
+# permission projection reports, so only the label text is user-facing. Until
+# the host localizes plugin-contributed tier names, a zh session sees this
+# English label among its Chinese built-ins — the mirror of the previous
+# Chinese label in an en session.
 #
 # The composer's permission picker draws an icon per preset from a CLOSED map
 # inside @deepseek-ai/dsh-client-ui-conversation (`permissionGlyphs`), whose
 # source states the rule: "host-configured names outside the design set get
-# none". DSH ships a shield+eye glyph for `permissive`, so 自动审查 has an icon,
+# none". DSH ships a shield+eye glyph for `permissive`, so Auto review
+# (dsh sandbox) has an icon,
 # but a second plugin tier has none — it falls back to text in the trigger. The
 # map is a closure variable with no plugin-facing seam (the option objects the
 # host supplies carry only {value, name, description}), so the only way to give
@@ -70,28 +74,28 @@
       permissive:
         sandbox: workspace-write
         approval: ask
-        name: 自动审查（dsh沙箱中）
-        description: 独立审批档 —— 执行前守卫在工具调用运行前拦截破坏性 Git 与文件系统命令，以及对 SSH 密钥、.env 等机密文件的访问；作用域内安全操作自动放行，危险/未知越界转人工确认（审批强度可在「设置 → 插件 → 自动审查」调整）。保留内置文件沙箱（dsh 沙箱中）。
+        name: Auto review (dsh sandbox)
+        description: Independent approval tier — a pre-execution guard intercepts destructive Git and filesystem commands and access to secrets such as SSH keys and .env files before a tool call runs; safe in-scope operations are auto-allowed, and dangerous or unknown boundary crossings go to a human for confirmation (approval strength is adjustable under Settings → Plugins → Auto review). Keeps the built-in file sandbox (in the dsh sandbox).
       permissive-full:
         sandbox: danger-full-access
         approval: ask
-        name: 自动审查（高权限）
-        description: 只由本插件的审批门过滤 —— 执行前守卫仍拦截破坏性 Git 与文件系统命令、SSH 密钥/.env 等机密访问，但文件修改与子进程网络访问不再受沙箱限制，审批逐次生效，没有系统沙箱兜底。
+        name: Auto review (elevated access)
+        description: Filtered only by this plugin's approval gate — the pre-execution guard still intercepts destructive Git and filesystem commands and access to secrets such as SSH keys/.env, but file changes and subprocess network access are no longer sandbox-restricted; approval applies per call, with no system sandbox as a backstop.
       permissive-snet:
         sandbox: workspace-write
         approval: ask
-        name: 自动审查·机械过滤（危险/不确定才人工确认）
-        description: 不调用审查模型，仍接回沙箱组 —— 作用域内的安全操作照由 trustAutoAllow 自动静默放行（不弹确认）；只有运行前的危险（破坏性 Git 与文件系统命令、SSH 密钥/.env 等机密访问）与读不懂/未知残局才列出疑点交人工确认后才执行。即“危险与不确定才 ask，安全直通”。适用于无审查 LLM 可用、或不习惯模型替你拿主意的场景（不常用）。
+        name: Auto review · mechanical filter (ask only when dangerous or uncertain)
+        description: No review model is called, and the sandbox group stays attached — safe in-scope operations are still silently auto-allowed by trustAutoAllow (no confirmation popup); only pre-execution danger (destructive Git and filesystem commands, access to secrets such as SSH keys/.env) and unreadable or unknown residuals are listed as doubts for human confirmation before running. In short, ask only for danger and uncertainty and pass the safe straight through. For setups with no review LLM available, or where you would rather not have a model decide for you (uncommon).
       permissive-mech:
         sandbox: danger-full-access
         approval: ask
-        name: 自动审查·机械直通（检查通过即直接放行）
-        description: 无人确认 —— 确定性机械审查器替代人工：运行前命中不可逆 / 不可沉淀 / 读不懂的载荷（含破坏性 Git 与文件系统命令、SSH 密钥/.env 等机密访问）即拦截并把理由回喂主模型，检查后无问题的其余照常直接放行执行（= 检查通过直接放行，不问人）。不调用审查模型，零 token。
+        name: Auto review · mechanical pass-through (runs once checks pass)
+        description: No human confirmation — a deterministic mechanical reviewer stands in for the person — a payload that is irreversible, unlearnable or unreadable before execution (including destructive Git and filesystem commands and access to secrets such as SSH keys/.env) is blocked with the reason fed back to the main model; everything that passes the check runs directly (passes the check, runs, no asking). No review model is called; zero tokens.
       permissive-yolo:
         sandbox: danger-full-access
         approval: ask
-        name: 自动审查·YOLO
-        description: 无人确认 —— 审查模型逐条替代人工裁决，报硬风险即拦截并回喂理由；模型未配置或未能给出裁决时退回机械处置。永不升级人工。
+        name: Auto review · YOLO
+        description: No human confirmation — the review model decides each call in place of a person and blocks on hard risk, feeding back the reason; when no model is configured or it gives no verdict, this falls back to mechanical handling. Never escalates to a human.
       danger-full-access:
         sandbox: danger-full-access
         approval: never
