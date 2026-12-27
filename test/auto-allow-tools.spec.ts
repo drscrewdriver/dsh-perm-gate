@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { AUTO_ALLOW_TOOLS, decide, type GrantResolver } from '../src/engine.js'
 import type { ToolCallContext } from '../src/evaluate.js'
 import { PermGateRuntime } from '../src/runtime.js'
+import { INTERNAL_TOOLS } from '../src/tool-names.js'
 
 /**
  * The credential path this spec needs is assembled at run time: a spec file that
@@ -29,9 +30,16 @@ describe('auto-allow classification', () => {
     for (const tool of [
       'conversation_search', 'memory_search', 'memory_read_scene', 'taskboard_list', 'job_output', 'list_agents',
       'todo_write', 'render_ui', 'validate_dsh_ui', 'ask_user_question', 'exit_plan_mode',
-      'subagent', 'subagent_fork', 'ralph', 'workflow', 'skill',
+      'subagent', 'subagent_fork', 'skill',
     ]) {
       expect(decide(ctx(tool), askAll, neverGrant).action).toBe('allow')
+    }
+  })
+
+  it('no longer auto-allows the ralph / workflow tool families removed in DSH 0.4.0-alpha.1', () => {
+    for (const tool of ['ralph', 'workflow']) {
+      expect(INTERNAL_TOOLS.has(tool)).toBe(false)
+      expect(decide(ctx(tool), askAll, neverGrant).action).not.toBe('allow')
     }
   })
 

@@ -46,10 +46,11 @@ export const supportedHosts = Object.freeze([
   // 文案 + 动指针/焦点即清除），只加**可选** prop、不动我们注入的
   // conversation.approval.detail 插槽契约 → 本插件零改动即可共存。
   '0.3.0-rc.3',
+  '0.4.0-rc.1',
 ])
 
 /** peerDependencies / engines.dsh 共用的枚举串（精确枚举无暗坑，INDEX §B）。 */
-export const peerRange = `>=${supportedHosts[0]} <0.4.0-0`
+export const peerRange = `>=${supportedHosts[0]} <0.5.0-0`
 /** 已实测宿主细胞：仅供 README 展示 / 矩阵脚本，不再下发给 peer。 */
 export const hostCells = supportedHosts.join(' || ')
 

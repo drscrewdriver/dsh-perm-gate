@@ -1,5 +1,14 @@
 # Changelog
 
+## 5.10.86-rc.1 (2026-12-27)
+
+**DSH 0.4.0 适配（rc 预发布，不动 `latest` 与 `dsh-*` 线标签）**
+
+- `src/tool-names.ts`：`INTERNAL_TOOLS`（自动放行清单）移除 `ralph` / `workflow` —— 两族工具在 DSH 0.4.0-alpha.1 已删除。
+- `test/auto-allow-tools.spec.ts`：更新清单并新增断言——`ralph`/`workflow` 不再属于内部工具、也不再被自动放行；`test/scan-text.spec.ts`：文档工具样例改用 `skill`，并断言名为 `workflow` 的工具其参数会被当执行文本读取。
+- `engines.dsh` 与 `@deepseek-ai/dsh-*` peer 上界抬到 `<0.5.0-0`；`scripts/hosts.mjs` 真源同步并重生成 `README` 各语 host 表。
+- 验证：`tsc --noEmit` 0 错；`npm test` 1521 pass / 1 skip（92 files）；rc 通道发布。
+
 ## 5.10.85 (2026-12-19)
 
 - **#12 审查模型参数折叠阈值可配置**：新增 `graderArgMaxChars`（默认 4000，范围 200–20000；volatile 活读取，设置卡片「自动审查 → 策略 → 审查模型」区可手动调整，下一次工具调用即生效）。旧默认 200 会把参数里超过 200 字符的字符串整段折叠成 `[redacted:<len>B:text#<hash>]`，审查模型读不到命令正文（如带长正则的只读搜索）只能答 `unresolved`；现在阈值以内原样送审（密钥仍按规则就地脱敏、超长以 `…[+N]` 截断），超过阈值仍折叠。`redactArgs` 默认值同步由 200 提到 4000，`RiskRequest.argMaxChars` 透传，`riskUserText` 与 `toGraderPayload` 两处出境投影同一口径；`digestBody` 未改调用。

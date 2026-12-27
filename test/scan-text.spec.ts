@@ -149,7 +149,9 @@ describe('extraContentArgKeys / extraOperationArgKeys — additive key lists', (
   })
 
   it('a declared operation key is scanned even for a document tool', () => {
-    const call = exec('workflow', { workflowYaml: RUN })
+    // 0.4.0-alpha.1 removed the ralph/workflow tool families; `skill` remains a
+    // session-local document-style tool, so it carries the same contract here.
+    const call = exec('skill', { workflowYaml: RUN })
     expect(gate().decideExecution(call)?.kind).not.toBe('deny')
     expect(gate([], ['workflowYaml']).decideExecution(call)?.kind).toBe('deny')
   })
@@ -188,11 +190,13 @@ describe('extraContentArgKeys / extraOperationArgKeys — additive key lists', (
   })
 
   it('walks declared operation keys through nested bags and array elements', () => {
-    expect(operationText({ params: { workflowYaml: RUN } }, 'workflow', { operation: ['workflowYaml'] }))
+    expect(operationText({ params: { workflowYaml: RUN } }, 'skill', { operation: ['workflowYaml'] }))
       .toContain('rm -rf')
     expect(operationText({ notes: [RUN] }, 'pash', { content: ['notes'] })).toBe('')
     // An undeclared key under a document tool stays prose even when nested.
-    expect(operationText({ payload: { steps: RUN } }, 'workflow')).toBe('')
+    expect(operationText({ payload: { steps: RUN } }, 'skill')).toBe('')
+    // The removed workflow family is no longer a non-executor tool: its arguments are read.
+    expect(operationText({ payload: { steps: RUN } }, 'workflow')).toContain('rm -rf')
   })
 
   it('leaves the built-in behaviour untouched when nothing is configured', () => {
