@@ -1,5 +1,9 @@
 # Changelog
 
+## 5.11.1 (2027-01-02)
+
+- **`dsh.dataDirs` 协议 v3 声明（strict 零警告）**：按统一数据目录协议声明 `perm-gate` 区域并补充凭据/日志类 `exclude`（见 package.json）；`dataDirsVersion` 升到 3。仅 manifest 元数据变更，无运行时行为改动。
+
 ## 5.11.0 (2027-01-02)
 
 - **`dsh.dataDirs` 协议 v2 声明**：`package.json` 的 `dsh` 字段新增 `dsh-perm-gate-data`（`root: "dshHome"`、`path: "perm-gate"`、`role: "config"`），声明事件流 `events.jsonl`、快照与学习状态等自有数据（默认 `$DSH_HOME/perm-gate`）。仅静态元数据，不新增运行时依赖。

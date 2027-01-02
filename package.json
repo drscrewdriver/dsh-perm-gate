@@ -1,6 +1,6 @@
 {
   "name": "dsh-perm-gate",
-  "version": "5.11.0",
+  "version": "5.11.1",
   "publishConfig": {
     "registry": "https://registry.npmjs.org",
     "tag": "latest"
@@ -144,19 +144,24 @@
     "ai-safety"
   ],
   "dsh": {
-      "dataDirsVersion": 2,
-      "dataDirs": [
-        {
-          "id": "dsh-perm-gate-data",
-          "root": "dshHome",
-          "path": "perm-gate",
-          "role": "config",
-          "label": {
-            "zh": "Perm Gate 数据",
-            "en": "Perm Gate data"
-          }
-        }
-      ],
+    "dataDirsVersion": 3,
+    "dataDirs": [
+      {
+        "id": "perm-gate-data",
+        "root": "dshHome",
+        "path": "perm-gate",
+        "role": "config",
+        "exclude": [
+          "*.log",
+          "*.tmp",
+          "*.lock",
+          "*secret*",
+          "*credential*",
+          "*.key",
+          "*.pem"
+        ]
+      }
+    ],
     "bundle": {
       "patch": "./cordis.patch.yml"
     },
