@@ -16,6 +16,7 @@ import { executableVariants, normalizeCommandText } from './command-normalize.js
 // 它看 `executableCommandOf`——已知非执行器（read/write/内部工具）的 `command` 参数是数据，
 // 其余任何带命令串的调用都按命令对待，所以工具叫什么（包括模型打错的 `pash`）都不是绕过面。
 import { INTERNAL_TOOLS, PATH_AWARE_AUTO_ALLOW, READ_TOOLS, executableCommandOf } from './tool-names.js'
+import { extractPathCandidates } from './rule.js'
 import { familyOfPath } from './cred-families.js'
 import { type Decision, type ToolCallContext } from './evaluate.js'
 import { decomposeShellCommand, type SimpleCommand } from './shell.js'
@@ -205,6 +206,16 @@ export function hardDenyReason(ctx: ToolCallContext): string | undefined {
   if (path !== undefined && (DESTRUCTIVE_TOOL.test(ctx.tool) || ctx.tool === 'bash' || ctx.tool === 'pwsh' || ctx.tool === 'write' || ctx.tool === 'edit')) {
     if (isProtectedDestructiveTarget(path, ctx.dshHome)) return `mutation targets protected path: ${path}`
   }
+  // apply_patch carries its targets in the `input` patch text, where
+  // `pathArgument` (file_path/path/cwd/workdir) cannot see them: without this
+  // clause a `*** Delete File:` aimed at a protected path rides the
+  // PATH_AWARE auto-allow branch silently. Same predicate as the mutation
+  // screen above — P0 only ever produces deny here, monotonicity intact.
+  if (PATH_AWARE_AUTO_ALLOW.has(ctx.tool)) {
+    for (const p of extractPathCandidates(args)) {
+      if (isProtectedDestructiveTarget(p, ctx.dshHome)) return `patch targets protected path: ${p}`
+    }
+  }
   // Credential-store mutation via a file tool is an access backdoor: dropping an
   // `authorized_keys` line, `git config credential.helper store`, or rewriting
   // `.git-credentials`/`.npmrc`/cloud creds grants or leaks authority. The shell
@@ -278,7 +289,14 @@ export function decide(
   // A miss still auto-allows silently, so the popup budget is unchanged. INTERNAL
   // tools are deliberately NOT pre-queried: session/memory tools reading their own
   // stores is how the host works; a path rule blocking them would be host self-harm.
-  if (READ_TOOLS.has(ctx.tool) || PATH_AWARE_AUTO_ALLOW.has(ctx.tool) || autoAllowExtra.has(ctx.tool)) {
+  //
+  // An escalation request is never routine (official safe-calls semantics): a call
+  // carrying sandbox_permissions never takes the auto-allow fast path. This guard
+  // covers the call's own escalation argument; `trustEscalation` separately answers
+  // escalation requests emitted from inside an already allowed call — different
+  // seams, no conflict.
+  const escalating = ctx.args['sandbox_permissions'] !== undefined
+  if (!escalating && (READ_TOOLS.has(ctx.tool) || PATH_AWARE_AUTO_ALLOW.has(ctx.tool) || autoAllowExtra.has(ctx.tool))) {
     const pre = ruleset.decide(ctx)
     if (pre.ruleIndex !== undefined) {
       if (pre.action === 'deny') return { ...pre, stage: 'rule' }
@@ -286,7 +304,7 @@ export function decide(
     }
     return { action: 'allow', reason: 'read-only internal tool', stage: 'grant', ruleIndex: undefined }
   }
-  if (INTERNAL_TOOLS.has(ctx.tool)) {
+  if (!escalating && INTERNAL_TOOLS.has(ctx.tool)) {
     return { action: 'allow', reason: 'read-only internal tool', stage: 'grant', ruleIndex: undefined }
   }
   if (grants(ctx.tool, ctx.args) === 'allow') {

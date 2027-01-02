@@ -7,6 +7,20 @@
 
 > 참고: 2.4.1부터 5.1.2까지는 영문 `CHANGELOG.md`에만 기록되어 있습니다 (ko판은 아직 미추적).
 
+## [Unreleased]
+
+### 추가
+
+- `src/tool-names.ts`: harness 상태 읽기 12항을 `INTERNAL_TOOLS`(자동 허용)로 흡수——`schedule_list` / `schedule_view`(dsh-tool-schedule), `team_task_get` / `team_task_list`(dsh-tool-agent-team), `list_subagent_models`(dsh-tool-subagent), `terminal_list` / `terminal_read`(dsh-tool-terminal), `session_event_read` / `session_event_search` / `session_event_trace` / `session_search` / `session_trace`(dsh-tool-session-query). 출처는 공식 auto-review의 `safe-calls` 목록(DSH 0.4.1-alpha.1)이며 각 이름을 설치된 도구 표면에서 재검증했다. 터미널 콘텐츠 위험 주석(P0 자격 증명 가드는 경로 기준이며 어느 화면도 터미널 내용을 걸러 내지 않는다)은 코드 주석에 기록.
+
+### 변경
+
+- `src/engine.ts` `decide()`: `sandbox_permissions`를 동반하는 호출은 더 이상 auto-allow 빠른 경로를 타지 않는다(READ/PATH_AWARE/extra 및 INTERNAL). grants → rules → ask 전 단계로 내려간다. 공식 safe-calls 시맨틱: 승격은 결코 상관이 아니다. `trustEscalation` 이음새(이미 허용된 호출 내부에서 제기된 승격 요청)는 변경 없음.
+
+### 수정
+
+- `src/engine.ts` `hardDenyReason()`: `input` patch 텍스트에 있는 `apply_patch` 대상은 P0 파괴적 경로 스크린(`pathArgument`은 `file_path/path/cwd/workdir`만 읽음)에서 보이지 않아, 보호 경로를 겨냥한 `*** Delete File:`이 조용히 auto-allow되고 있었다. PATH_AWARE 절을 추가해 `extractPathCandidates` × `isProtectedDestructiveTarget`을 실행——P0은 deny만 생성하며, 워크스페이스 내 일반 update는 계속 허용된다(테스트로 고정).
+
 ## 5.10.5 (2026-12-12)
 
 **설정 카드가 다크 테마에서도 밝은 배경 그대로: 컨트롤과 목록 항목이 `--dsw-alias-bg-surface` 를 직접 적어 두었고, 이 token 은 호스트의 다크 쪽에 존재하지 않으므로 폴백 값 `#fff` / `transparent` 가 실제 색으로 쓰이고 있었다.**

@@ -63,6 +63,27 @@ describe('auto-allow classification', () => {
     expect(decide(ctx('my_search'), askAll, neverGrant, new Set(['my_search'])).action).toBe('allow')
     expect(decide(ctx('my_search'), askAll, neverGrant).action).toBe('ask')
   })
+
+  it('auto-allows the 12 harness state reads absorbed from the official safe-calls lists (DSH 0.4.1-alpha.1)', () => {
+    for (const tool of [
+      'schedule_list', 'schedule_view',
+      'team_task_get', 'team_task_list',
+      'list_subagent_models',
+      'terminal_list', 'terminal_read',
+      'session_event_read', 'session_event_search', 'session_event_trace',
+      'session_search', 'session_trace',
+    ]) {
+      expect(INTERNAL_TOOLS.has(tool)).toBe(true)
+      expect(decide(ctx(tool), askAll, neverGrant).action).toBe('allow')
+    }
+  })
+
+  it('never auto-allows a call that carries sandbox_permissions (escalation is never routine)', () => {
+    for (const tool of ['read', 'subagent', 'bash']) {
+      const escalating = { ...ctx(tool), args: { sandbox_permissions: 'danger-full-access' } }
+      expect(decide(escalating, askAll, neverGrant).action).not.toBe('allow')
+    }
+  })
 })
 
 describe('autoAllowTools through the runtime', () => {

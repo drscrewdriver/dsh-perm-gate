@@ -84,8 +84,20 @@ describe('decide — apply_patch (PATH_AWARE_AUTO_ALLOW)', () => {
     expect(d.stage).toBe('grant')
   })
 
-  it('credential path denies via rule hit', () => {
+  it('credential path denies deterministically (P0 screen pre-empts the seeded cred rule)', () => {
+    // The P0 patch-target screen fires before the rule layer, so this deny no
+    // longer depends on the seeded cred.ssh rule hit (a user-flippable entry).
+    // Outcome strengthened, not weakened: deny, same as write/edit on one.
     const d = decide({ tool: 'apply_patch', args: { input: '*** Begin Patch\n*** Update File: /home/user/.ssh/id_rsa\n@@\n-old\n+new\n*** End Patch' }, cwd: '/w', home: '/w' }, patchHarness, grants)
+    expect(d.action).toBe('deny')
+    expect(d.stage).toBe('hard-deny')
+    expect(d.reason).toContain('patch targets protected path')
+  })
+
+  it('in-workspace key file still denies via the seeded cred rule (rule layer intact)', () => {
+    // A credential target that is NOT a protected destructive target keeps its
+    // rule-layer routing: the cred ladder coverage for apply_patch survives.
+    const d = decide({ tool: 'apply_patch', args: { input: '*** Begin Patch\n*** Update File: keys/id_rsa\n@@\n-old\n+new\n*** End Patch' }, cwd: '/w', home: '/w' }, patchHarness, grants)
     expect(d.action).toBe('deny')
     expect(d.reason).toContain('cred.ssh')
   })

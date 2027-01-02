@@ -7,6 +7,20 @@
 
 > 注: 2.4.1 から 5.1.2 までは英語版 `CHANGELOG.md` のみに記録されています（ja 版は追随済みではない）。
 
+## [Unreleased]
+
+### 追加
+
+- `src/tool-names.ts`：harness の状態読み取り 12 項を `INTERNAL_TOOLS`（自動放行）に吸収——`schedule_list` / `schedule_view`（dsh-tool-schedule）、`team_task_get` / `team_task_list`（dsh-tool-agent-team）、`list_subagent_models`（dsh-tool-subagent）、`terminal_list` / `terminal_read`（dsh-tool-terminal）、`session_event_read` / `session_event_search` / `session_event_trace` / `session_search` / `session_trace`（dsh-tool-session-query）。出所は公式 auto-review の `safe-calls` 一覧（DSH 0.4.1-alpha.1）で、各名をインストール済みツール面に対して再検証済み。端末コンテンツのリスク注記（P0 認証情報ガードはパス基準、どの画面も端末内容をフィルタしない）はコードコメントに記載。
+
+### 変更
+
+- `src/engine.ts` `decide()`：`sandbox_permissions` を伴う呼び出しは auto-allow 高速経路（READ/PATH_AWARE/extra と INTERNAL）を取らず、grants → rules → ask の全チェーンへ落ちる。公式 safe-calls セマンティクス：昇格は決して常務扱いではない。`trustEscalation` の継ぎ目（既に許可された呼び出しの内部から発行された昇格要求）は不変。
+
+### 修正
+
+- `src/engine.ts` `hardDenyReason()`：`input` の patch テキストにある `apply_patch` のターゲットは P0 破壊的パススクリーン（`pathArgument` は `file_path/path/cwd/workdir` しか読まない）から不可見で、保護パスを狙う `*** Delete File:` が暗黙に auto-allow されていた。PATH_AWARE 節を追加し `extractPathCandidates` × `isProtectedDestructiveTarget` を実行——P0 は deny のみ生成；ワークスペース内の通常の update は引き続き allow（テストで固定）。
+
 ## 5.10.5 (2026-12-12)
 
 **設定カードがダークテーマでも明るい背景のまま：コントロールとリスト項目が `--dsw-alias-bg-surface` を直書きしており、この token はホストのダーク側に存在しないため、フォールバック値の `#fff` / `transparent` が実際の色として使われていた。**

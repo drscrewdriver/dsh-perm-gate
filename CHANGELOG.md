@@ -1,5 +1,19 @@
 # Changelog
 
+## [Unreleased]
+
+### Added
+
+- `src/tool-names.ts`: absorbed 12 harness state reads into `INTERNAL_TOOLS` (auto-allow) — `schedule_list` / `schedule_view` (dsh-tool-schedule), `team_task_get` / `team_task_list` (dsh-tool-agent-team), `list_subagent_models` (dsh-tool-subagent), `terminal_list` / `terminal_read` (dsh-tool-terminal), `session_event_read` / `session_event_search` / `session_event_trace` / `session_search` / `session_trace` (dsh-tool-session-query). Source: the official auto-review `safe-calls` lists (DSH 0.4.1-alpha.1); each name re-verified against the installed tool surface. Terminal-content risk note (the P0 credential floor is path-based; no screen filters terminal content) is recorded in the code comment.
+
+### Changed
+
+- `src/engine.ts` `decide()`: a call carrying `sandbox_permissions` no longer takes the auto-allow fast path (READ/PATH_AWARE/extra and INTERNAL); it falls into the grants → rules → ask chain. Official safe-calls semantics: escalation is never routine. The `trustEscalation` seam (escalation requests emitted from inside an already allowed call) is unchanged.
+
+### Fixed
+
+- `src/engine.ts` `hardDenyReason()`: `apply_patch` targets inside the `input` patch text were invisible to the P0 destructive-path screen (`pathArgument` only reads `file_path/path/cwd/workdir`), so `*** Delete File:` aimed at a protected path was silently auto-allowed. Added a PATH_AWARE clause running `extractPathCandidates` × `isProtectedDestructiveTarget` — P0 only produces deny; an ordinary in-workspace update still allows (pinned by tests).
+
 ## 5.10.86 (2026-12-27)
 
 **正式版**：与 `5.10.86-rc.1` 同构建转正（代码一致，经 rc 通道验证）。
