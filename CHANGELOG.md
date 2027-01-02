@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## 5.10.87 (2027-01-02)
 
 ### Added
 
