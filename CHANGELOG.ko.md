@@ -7,6 +7,11 @@
 
 > 참고: 2.4.1부터 5.1.2까지는 영문 `CHANGELOG.md`에만 기록되어 있습니다 (ko판은 아직 미추적).
 
+## 5.11.0 (2027-01-02)
+
+- **`dsh.dataDirs` 协议 v2 声明**：`package.json` 的 `dsh` 字段新增 `dsh-perm-gate-data`（`root: "dshHome"`、`path: "perm-gate"`、`role: "config"`），声明事件流 `events.jsonl`、快照与学习状态等自有数据（默认 `$DSH_HOME/perm-gate`）。仅静态元数据，不新增运行时依赖。
+- 验证：`dsh-data-dirs validate` ok（v2，1 area，0 error / 0 warning）；typecheck / lint / test / build 全绿。
+
 ## 5.10.87 (2027-01-02)
 
 ### 추가
